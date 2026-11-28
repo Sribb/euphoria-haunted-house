@@ -47,7 +47,7 @@ export class Player {
     colliders: Rect[],
     blockers: Blocker[],
     camera: THREE.Camera,
-    reducedMotion: boolean
+    reducedMotion: boolean,
   ) {
     const want = new THREE.Vector2(input.move.x, input.move.y).multiplyScalar(SPEED);
     const moving = want.lengthSq() > 0.001;
@@ -62,7 +62,7 @@ export class Player {
       dt,
       walk,
       colliders,
-      blockers
+      blockers,
     );
     this.position.x = result.x;
     this.position.z = result.z;

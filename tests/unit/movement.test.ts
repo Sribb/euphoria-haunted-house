@@ -65,7 +65,7 @@ describe("Player collision (Requirements 6.1, 6.2, 6.3, 6.4, 6.5)", () => {
     );
   });
 
-  it("Property 16: blocked flag accuracy — blocked flag matches movement", () => {
+  it("Property 18 (Requirement 6.3, 6.4): a blocked axis stays put and reports it", () => {
     fc.assert(
       fc.property(sequenceArb, ([start, steps]) => {
         let pos = { x: start.x, z: start.z };

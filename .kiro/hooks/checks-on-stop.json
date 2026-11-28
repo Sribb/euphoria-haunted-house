@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Checks when Kiro stops",
+      "description": "Safety net for edits the file-save hooks cannot see (for example a file changed through a shell command): when Kiro finishes a turn, run the typecheck, the lesson check, the 500-line limit and the property tests. If one fails, Kiro keeps working on it, at most twice per session.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node scripts/stop-checks.mjs"
+      },
+      "timeout": 240
+    }
+  ]
+}

@@ -673,6 +673,18 @@ No runtime dependencies are added.
 
 ---
 
+### Movement regression (found in code review, 2026-11-28)
+
+**Issue:** When extracting `resolveMovement` from `Player.update()`, the velocity-zeroing logic was dropped. The original code set `velocity.x = 0` when the x-axis step was blocked, and `velocity.y = 0` when the z-axis step was blocked. Without this, a player pushing into a wall kept full velocity and played the walk animation while standing still.
+
+**Fix applied:** `resolveMovement` now returns `{ x, z, blockedX, blockedZ }`. `Player.update()` checks these flags and zeros the corresponding velocity component, restoring the original behaviour exactly.
+
+**Property test added:** Property 18 (blocked flag accuracy) verifies that when a step is blocked, that coordinate does not change and the blocked flag is true; when not blocked, the coordinate changes by exactly `velocity * dt` and the flag is false. This catches any future regression in the collision logic.
+
+
+
+---
+
 ### Reviewer note (Claude Code, 2026-11-28)
 
 I replayed today's `load()` check (`s && ROOMS[s.room]`) on these inputs before accepting the Findings above.

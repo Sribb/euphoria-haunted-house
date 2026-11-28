@@ -1,24 +1,24 @@
-import type { Question } from './room'
+import type { Question } from "./room";
 
 /**
  * The encounter queue. A simple FIFO queue where correct answers remove the question,
  * and wrong answers move it to the back.
  */
 export class QuestionQueue {
-  private queue: Question[]
+  private queue: Question[];
 
   constructor(questions: Question[]) {
-    this.queue = [...questions]
+    this.queue = [...questions];
   }
 
   /** The question the player is currently being asked. */
   current(): Question {
-    return this.queue[0]
+    return this.queue[0];
   }
 
   /** Returns true if the encounter is over. */
   done(): boolean {
-    return this.queue.length === 0
+    return this.queue.length === 0;
   }
 
   /**
@@ -31,7 +31,7 @@ export class QuestionQueue {
    * immediately on the very next turn.
    */
   answer(correct: boolean): void {
-    const q = this.queue.shift()!
-    if (!correct) this.queue.push(q)
+    const q = this.queue.shift()!;
+    if (!correct) this.queue.push(q);
   }
 }

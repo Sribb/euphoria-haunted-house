@@ -6,7 +6,7 @@ Add a Vitest + fast-check unit test suite under `tests/unit/` that verifies six 
 
 ## Tasks
 
-- [ ] 1. Set up test infrastructure
+- [x] 1. Set up test infrastructure
   - Install `vitest ^2.1.0` and `fast-check ^3.22.0` as devDependencies.
   - Create `vitest.config.ts` at the workspace root: `environment: 'node'`, include pattern `tests/unit/**/*.test.ts`, alias `src` → `<rootDir>/src`.
   - Create the `tests/unit/` directory (a `.gitkeep` or the first test file is fine).
