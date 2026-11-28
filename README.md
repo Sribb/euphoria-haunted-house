@@ -46,10 +46,14 @@ The Costume Contest asks for spooky design that improves the app. Every haunted 
 npm install
 npm run dev        # then open http://localhost:5173
 npm run build      # typecheck and production build
-npm test           # typecheck, then a real browser plays all five rooms (needs Google Chrome)
+npm test           # typecheck, the property tests, then a real browser plays all five rooms (needs Google Chrome)
+npm run test:unit  # only the property tests (Vitest and fast-check)
+npm run check:lessons  # checks every question still points at real lesson text
 ```
 
-The browser test frees every ghost, walks through every door to the end card, reloads mid-house to check the save, taps through an encounter on a phone-sized touch screen, and checks the clue arrow, the ghost's lunge and reduced motion.
+The property tests in `tests/unit/` throw thousands of generated inputs at the game's rules: the sprite mesher covers exactly the drawn pixels, `shade()` never changes a sprite's shape, a corrupted save always starts fresh, every missed question comes back, the player never walks into a wall, and the camera snap never drifts more than half a pixel.
+
+The browser test frees every ghost, walks through every door to the end card, reloads mid-house to check the save, taps through an encounter on a phone-sized touch screen, and checks the clue arrow, the "More below" cue on small phones, the ghost's lunge and reduced motion.
 
 Controls: WASD or the arrow keys to move. E, Space or Enter to look at things and advance text. 1 to 4 to answer. On a phone, drag on the left side of the screen to move and tap the button to act. The game respects reduced motion: it turns off shake, flicker and animation.
 
@@ -85,7 +89,14 @@ Everything not listed above, including the haunted palette, the 3D rooms, every 
 
 ## How it was built
 
-The starting setup (the engine import, the lesson export, this README and the first steering docs) was prepared with Claude Code on November 27, 2026. Rooms 1 to 5 (the Foyer, the Cellar, the Clock Tower, the Portrait Gallery and the Kitchen), the multi-room flow and the art fixer pass were also built with Claude Code that day. The `.kiro/` folder holds the project's steering docs, which describe the product, the stack, the structure and the pixel-art rules.
+The starting setup (the engine import, the lesson export, this README and the first steering docs) was prepared with Claude Code on November 27, 2026. Rooms 1 to 5 (the Foyer, the Cellar, the Clock Tower, the Portrait Gallery and the Kitchen), the multi-room flow and the art fixer pass were also built with Claude Code that day.
+
+On November 28, 2026, Kiro was brought in. Kiro CLI 3.7.0 ran headless, and Claude Code drove it: it wrote each prompt, reviewed every spec before approving it, and checked the results. Kiro built these, and each is in its own commit:
+
+- **Agent hooks** in `.kiro/hooks/`: a typecheck, a lesson-text check and the 500-line limit on every source file Kiro saves with its file tools, plus all of those and the property tests whenever Kiro finishes a turn, which also catches files it changed through the shell.
+- **The `property-tests` spec** in `.kiro/specs/property-tests/`: requirements, design and tasks, then 19 property tests with Vitest and fast-check. Its Findings list the bugs the properties found and how they were fixed.
+
+The `.kiro/steering/` docs describe the product, the stack, the structure, the pixel-art rules and the UI style, and Kiro loads all of them in every session.
 
 ## Credits
 

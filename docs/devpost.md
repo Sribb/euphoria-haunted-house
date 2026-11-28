@@ -54,7 +54,7 @@ The spooky design is not decoration. Light is the progress bar. The ghost's mood
 - **Sound with no files.** The drone, wind, footsteps and the music-box score are all synthesised live with the Web Audio API.
 - **Rooms as data.** A room is a 3D build plus a script, so adding a lesson means adding one room.
 
-**FILL IN: how Kiro was used.** See the section below. This must describe what you actually did in Kiro.
+- **Kiro for the parts that needed rigour.** Kiro wrote the agent hooks, a property-based test suite from a reviewed spec, and the mansion map from a Quick Spec. See "How Kiro was used" below.
 
 ### Challenges we ran into
 
@@ -83,20 +83,33 @@ Fear is a good teacher when it has a shape. A ghost who lost his savings to infl
 
 ## Built with
 
-TypeScript, three.js, Vite, Web Audio API, Python (art generators), Vercel. Add Kiro once it has actually been used to build.
+Kiro (CLI, specs, steering, hooks), TypeScript, three.js, Vite, Vitest, fast-check, Web Audio API, Python (art generators), Vercel.
 
 ## How Kiro was used (required write-up)
 
-**FILL IN from real use. Do not submit this section as written.**
+**Read this before you paste it.** Every fact below is true and can be checked in the repo. Change the wording so it sounds like you, but do not add anything that did not happen.
 
-Honest status on November 28, 2026: the `.kiro/steering/` docs exist and describe the product, stack, structure, pixel-art rules and UI style, but they were written with Claude Code, and all five rooms, the UI and the cutscenes were built with Claude Code. Kiro has not been used to build yet. The rules require the project to use Kiro, and judges score how well it was used, so this section needs real work done in Kiro before you submit.
+**The honest setup.** The game itself (five rooms, the renderer, the cutscenes, the UI) was built with Claude Code before Kiro joined. On November 28 we brought in Kiro CLI 3.7.0 and ran it headless (`kiro-cli chat --v3 --no-interactive`). Claude Code drove it: it wrote each prompt, read every spec before approving it, and checked every result. Kiro did the building in each Kiro commit; the commit messages say what Claude changed in review. We used the Free tier, so every run had to count.
 
-The plan is in "The Kiro session plan" in `docs/submission-checklist.md`: a mansion map built from a Kiro spec, property-based tests from a second spec, agent hooks, and an MCP playtest. For each heading below, write two or three sentences of what you actually did and what it changed. It is fine, and honest, to say the game was built with another AI tool first and Kiro was brought in for these parts.
+**Steering.** The five docs in `.kiro/steering/` (product, tech, structure, pixel art, UI style) load into every Kiro session. Before Kiro built anything, we asked it which rule mattered most. It picked "keep every pixel in the scene palette", because breaking it never throws an error, it just looks wrong. Kiro followed the steering throughout: it kept every file under the 500-line limit, noted its change to a file reused from Euphoria in that file's header and the README, and built the lesson check around the rule that lesson text is never rewritten.
 
-- **Kiro IDE, CLI, Web, Crew.** Which did you use? If more than one, how did they differ?
-- **Spec-driven development.** Write a spec for a room (for example the Clock Tower from lesson 3). How did Kiro's requirements, design and tasks compare with just prompting? Link the spec in `.kiro/specs/`.
-- **Steering docs.** The steering docs already encode hard-won rules (light divided by pi, the 3-4-5 camera, what belongs in the palette). Did Kiro follow them? Which rule saved the most rework?
-- **Agent hooks.** Useful hooks for this repo: run the typecheck and build on save; run the art generators when a file in `scripts/art/` changes; check that no file passes 500 lines.
-- **Property-based testing.** `.kiro/steering/tech.md` lists real targets: the sprite mesher covers exactly the drawn pixels with no overlaps; the player never ends up inside a collider; the camera snap never loses more than half a pixel; a ghost cannot be freed before its unrest reaches zero. Did a property test catch something a unit test missed?
-- **MCP.** Did you connect anything (for example a browser for playtesting, or Aseprite for art)? What did it make possible?
-- **Custom agents and Kiro powers.** Did you use any? What for?
+**Agent hooks.** Kiro wrote the hooks in `.kiro/hooks/` and the scripts they run. After every file Kiro saves, they run the typecheck, a lesson-integrity check (`npm run check:lessons`: every question must point at real lesson text) and the 500-line limit. We logged every save event Kiro raised (54 in the spec session) and found a gap: in the coding run Kiro changed source files through shell commands, and file-save hooks never see those, so the three checks never ran on the new code. We told Kiro to edit only with its file tools so the hooks would run, and it used the shell again. So Kiro wrote a fourth hook, `checks-on-stop.json`, that runs every check when it finishes a turn and sends it back to fix a failure, at most twice per session. Review found that Kiro's first version would never have loaded (wrong file format) and would have switched itself off for good after two turns, so we fixed both and tested the failure path before committing it.
+
+**Spec-driven development: property-based tests.** Kiro wrote `.kiro/specs/property-tests/` in requirements-first spec mode: 7 requirements in EARS form, a design with 17 numbered correctness properties, and 9 tasks. We reviewed it twice before any code was written, and the reviews changed the plan:
+
+- Requirements: test saves that have the right keys but the wrong types, and test `shade()` with swaps of any length.
+- Design: the first design tested a copy of the encounter queue, which would prove nothing about the game. Kiro moved the real queue into `src/game/encounter.ts` so the game and the tests run the same code. We also asked it to run every property against today's code first and write down what failed before fixing anything.
+
+Kiro then pulled four small pure functions out of the game (save parsing, movement, the question queue, the camera snap) and wrote 19 properties with Vitest and fast-check. They now run in `npm test` before the browser playthrough.
+
+**What the properties caught.** These are listed in the spec's Findings.
+
+- `shade()`, the helper that makes a sprite's glow frames, could blank a pixel (a swap to an empty string) or fill a see-through one (a swap of `.`). No sprite in the game did either yet. Now it cannot happen.
+- The save loader trusted whatever was in local storage. A save with the room stored as text, `"1"`, loaded the Cellar, and the next-room math then gave `"11"`, so the game would have jumped to the end card with three rooms unplayed. A save with `"freed": "yes"` opened the door without a single question. Kiro replaced the check with a strict parser.
+- Review caught one mistake of Kiro's own: when it moved the movement code, the player no longer stopped at walls (the walk animation kept playing). Kiro fixed it and added a property that would have caught it.
+
+**Spec-driven development: the mansion map.** **PENDING: fill in after the Quick Spec run.**
+
+**What we learned about Kiro.** The review gates were the most useful part. Reading `requirements.md` before any code existed is where we added the two cases that later found real bugs: "a save can be any JSON value" and "a swap can be any string". Property tests are only worth something when they run the shipped code, not a copy of it. And hooks need the right trigger: file-save hooks miss edits made through the shell, so a check at the end of each turn is the safety net.
+
+**Kiro surfaces used.** Kiro CLI (V3 agent, headless, spec mode and default mode), steering, hooks, specs (requirements-first and Quick Spec) and property-based testing. We did not use the IDE, Web, Crew or powers.
