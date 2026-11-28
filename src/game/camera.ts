@@ -9,6 +9,13 @@ const DIST = 24;
 /** Smooth, time-coherent noise for shake (a sum of sines, never per-frame random). */
 const wobble = (t: number, seed: number) => Math.sin(t * 17.3 + seed) * 0.6 + Math.sin(t * 31.7 + seed * 2.1) * 0.4;
 
+/** Snap a camera coordinate to the pixel grid. Returns the snapped value and the sub-pixel remainder. */
+export function snapAxis(value: number, pixelsPerUnit: number): { snapped: number; remainder: number } {
+  const snapped = Math.round(value * pixelsPerUnit) / pixelsPerUnit;
+  const remainder = (value - snapped) * pixelsPerUnit;
+  return { snapped, remainder };
+}
+
 /**
  * Follows a point with frame-rate-independent smoothing, snaps to whole pixels so nothing shimmers, and
  * reports the leftover fraction so the canvas can be nudged for smooth sub-pixel scrolling.
@@ -63,9 +70,11 @@ export class FollowCamera {
 
     // snap the camera centre to the pixel grid along the screen axes
     const px = UNIT_PX * this.zoom;
-    const r = c.dot(RIGHT), u = c.dot(UP);
-    const rs = Math.round(r * px) / px, us = Math.round(u * px) / px;
-    this.remainder.set((r - rs) * px, (u - us) * px);
+    const r = c.dot(RIGHT);
+    const u = c.dot(UP);
+    const { snapped: rs, remainder: rRem } = snapAxis(r, px);
+    const { snapped: us, remainder: uRem } = snapAxis(u, px);
+    this.remainder.set(rRem, uRem);
     c.addScaledVector(RIGHT, rs - r).addScaledVector(UP, us - u);
 
     this.camera.position.copy(c).addScaledVector(BACK, DIST);

@@ -77,7 +77,7 @@ This project is new for Kiroween 2026, but it reuses existing code and content f
 | Pixel-art fixer passes (`true_res` grid recovery, `despeckle`, `rim_light`, `palettize`) | `scripts/art/fixer.py` | Tiny Why, Sriyan's video project, `channel/scripts/art/pixelpaint.py` |
 | 3D pixel-art renderer (low-res toon render, outline and palette-snap composite) | `src/game/pipeline.ts` | Tiny Why, `studio/src/pixel3d/pipeline.ts`, which credits three.js RenderPixelatedPass (MIT) and the Project Shadowglass write-ups |
 
-Changes made to reused files: `compile.ts` now defaults to the haunted palette. `pipeline.ts` is orthographic only, follows the window size, adds encounter effects (flash, exposure, vignette), and fixes a bug where outlines between two objects never drew. Every reused file says where it came from in its header comment.
+Changes made to reused files: `compile.ts` now defaults to the haunted palette. `pipeline.ts` is orthographic only, follows the window size, adds encounter effects (flash, exposure, vignette), and fixes a bug where outlines between two objects never drew. `helpers.ts`: `shade()` now always keeps transparent pixels and ignores a swap that is not exactly one character, so a swap can never change a sprite's shape. Kiro's property tests found both holes (see `.kiro/specs/property-tests/design.md`). Every reused file says where it came from in its header comment.
 
 ## New for Kiroween 2026
 

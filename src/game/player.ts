@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { PLAYER_SPRITES, type Facing } from "../art/player";
 import { Billboard } from "./billboard";
+import { resolveMovement, type Bounds } from "./movement";
 import type { Rect } from "./room";
 import type { Input } from "./input";
 
-const RADIUS = 0.28;
 const SPEED = 3.4;
 const ACCEL = 16; // per second, exponential
 const DECEL = 11;
@@ -43,11 +43,11 @@ export class Player {
     dt: number,
     t: number,
     input: Input,
-    walk: { x0: number; x1: number; z0: number; z1: number },
+    walk: Bounds,
     colliders: Rect[],
     blockers: Blocker[],
     camera: THREE.Camera,
-    reducedMotion: boolean,
+    reducedMotion: boolean
   ) {
     const want = new THREE.Vector2(input.move.x, input.move.y).multiplyScalar(SPEED);
     const moving = want.lengthSq() > 0.001;
@@ -56,16 +56,18 @@ export class Player {
     this.velocity.lerp(want, k);
     if (!moving && this.velocity.lengthSq() < 0.0004) this.velocity.set(0, 0);
 
-    const hit = (x: number, z: number) =>
-      x < walk.x0 || x > walk.x1 || z < walk.z0 || z > walk.z1 ||
-      colliders.some((r) => x > r.x0 - RADIUS && x < r.x1 + RADIUS && z > r.z0 - RADIUS && z < r.z1 + RADIUS) ||
-      blockers.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + RADIUS);
-    const nx = this.position.x + this.velocity.x * dt;
-    if (!hit(nx, this.position.z)) this.position.x = nx;
-    else this.velocity.x = 0;
-    const nz = this.position.z + this.velocity.y * dt;
-    if (!hit(this.position.x, nz)) this.position.z = nz;
-    else this.velocity.y = 0;
+    const result = resolveMovement(
+      { x: this.position.x, z: this.position.z },
+      { x: this.velocity.x, z: this.velocity.y },
+      dt,
+      walk,
+      colliders,
+      blockers
+    );
+    this.position.x = result.x;
+    this.position.z = result.z;
+    if (result.blockedX) this.velocity.x = 0;
+    if (result.blockedZ) this.velocity.y = 0;
 
     const speed = this.velocity.length();
     if (speed > 0.25) {

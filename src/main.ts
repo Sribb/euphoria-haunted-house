@@ -15,6 +15,8 @@ import { createPipeline } from "./game/pipeline";
 import { Player, type Blocker } from "./game/player";
 import type { Clue, Room, RoomScript } from "./game/room";
 import { NEXT_ROOMS, ROOMS, TOTAL_ROOMS } from "./game/rooms";
+import { QuestionQueue } from "./game/encounter";
+import { parseSave } from "./game/save";
 import { buildPlan } from "./lib/pixel/story/engine";
 import { spriteToSvgMarkup } from "./lib/pixel/svg";
 import { MoviePlayer } from "./ui/movie";
@@ -116,8 +118,8 @@ const save = () => {
 };
 const load = () => {
   try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null") as { room: number; found: string[]; freed: boolean } | null;
-    if (s && ROOMS[s.room]) return enterRoom(s.room, s.found, s.freed);
+    const payload = parseSave(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null"), ROOMS.length);
+    if (payload) return enterRoom(payload.room, payload.found, payload.freed);
   } catch { /* ignore a broken save */ }
   enterRoom(0);
 };
@@ -196,11 +198,11 @@ const encounter = async () => {
   await ui.dialog(script.lines.intro, script.ghost.restless);
   // A missed question goes to the back of the queue. Asking it again at once would hand over the answer
   // (on a true-or-false question, one wrong guess guarantees the next one).
-  const queue = [...script.questions];
-  ui.openBattle(script.ghost.name, queue.length, script.ghost.restless, [...script.lines.right, ...script.lines.wrong]);
-  let unrest = queue.length;
-  while (unrest > 0) {
-    const q = queue[0];
+  const queue = new QuestionQueue(script.questions);
+  ui.openBattle(script.ghost.name, script.questions.length, script.ghost.restless, [...script.lines.right, ...script.lines.wrong]);
+  let unrest = script.questions.length;
+  while (!queue.done()) {
+    const q = queue.current();
     const chosen = await ui.ask(q);
     const good = chosen === q.correct;
     const qid = `${script.key}:${script.questions.indexOf(q)}`;
@@ -227,8 +229,7 @@ const encounter = async () => {
       cam.shake(0.6);
     }
     await ui.answer(q, chosen, pick(good ? script.lines.right : script.lines.wrong), good ? script.ghost.calm : script.ghost.restless);
-    queue.shift();
-    if (!good) queue.push(q);
+    queue.answer(good);
   }
   ui.closeBattle();
 
