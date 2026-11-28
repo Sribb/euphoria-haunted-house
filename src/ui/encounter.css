@@ -109,6 +109,16 @@
 #battle .panel.brief.told .question { display: none; }
 #battle .panel.bare:not(.told) .reply { display: none; }
 #battle .panel.bare:not(.told) .options { margin-bottom: 0; }
+/* On a short screen the panel can still scroll. A cue pinned to its bottom edge says there is more below and
+   goes once the bottom is in view (ui.ts toggles .more-below). It takes no height, so fitPanel's sums hold. */
+#battle .scroll-cue { position: sticky; bottom: 0; flex: none; height: 0; margin-top: auto; pointer-events: none; }
+#battle .scroll-cue span {
+  position: absolute; right: 0; bottom: var(--s); display: none; align-items: center; gap: 2px;
+  padding: var(--s) calc(2 * var(--s)); font-size: var(--t-small); line-height: 1; color: var(--candle-light);
+  background: var(--surface); box-shadow: 0 0 0 var(--s) var(--outline);
+}
+#battle .panel.more-below .scroll-cue span { display: flex; }
+#battle .scroll-cue i { width: calc(16 * var(--s)); height: calc(16 * var(--s)); background: url("../../assets/third-party/graveyard-1bit/haunted/icons/candle/play.png") 0 0 / 100% 100%; transform: rotate(90deg); animation: bob 0.9s steps(2) infinite; }
 
 @media (max-width: 640px) {
   /* compact: the plate drops "The" to clear the sound button, answers stack, the panel hugs the bottom */

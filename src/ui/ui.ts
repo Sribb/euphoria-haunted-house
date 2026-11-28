@@ -47,7 +47,16 @@ export class UI {
       const onControl = e.target instanceof Element && e.target.closest(".card button, .card a, #mute");
       if (onControl && (e.code === "Space" || e.code === "Enter")) e.stopPropagation();
     });
+    const panel = this.battleEl.querySelector(".panel") as HTMLElement;
+    panel.addEventListener("scroll", this.cue, { passive: true });
+    addEventListener("resize", this.cue);
   }
+
+  /** Shows the "More below" cue while part of the question panel is scrolled out of view. */
+  private cue = () => {
+    const p = this.battleEl.querySelector(".panel") as HTMLElement;
+    p.classList.toggle("more-below", p.scrollHeight - p.scrollTop - p.clientHeight > 2);
+  };
 
   setCandles(lit: number, total: number) {
     const el = $("#candles");
@@ -291,6 +300,7 @@ export class UI {
     });
     this.fitPanel(q, panel, buttons);
     panel.scrollTop = 0;
+    this.cue();
     this.announce(`${q.prompt} ${q.options.map((o, i) => `${i + 1}: ${o}.`).join(" ")}`);
     // a finger has no resting place, so nothing starts selected on a touch screen
     let sel = touch ? -1 : 0;
@@ -314,6 +324,8 @@ export class UI {
         sel = Math.max(0, Math.min(n - 1, to));
         mark();
         buttons[sel].focus({ preventScroll: true });
+        // on a short screen the chosen answer may sit below the fold of the scrolling panel
+        buttons[sel].scrollIntoView({ block: "nearest" });
       };
       const onKey = (e: KeyboardEvent) => {
         const k = Number(e.key);
@@ -369,6 +381,7 @@ export class UI {
       (b.querySelector(".verdict") as HTMLElement).textContent = verdict;
     };
     await this.type(fb, text, panel, BEAT_MS, reveal);
+    this.cue();
     const more = b.querySelector(".more") as HTMLElement;
     more.hidden = false;
     await this.waitAdvance(panel);

@@ -200,9 +200,37 @@ const rotateMidQuestion = async () => {
   await ctx.close();
 };
 
+/** On a small phone held sideways a long question scrolls; a "More below" cue says so until the bottom is in view. */
+const scrollCue = async () => {
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  await start(page, true);
+  await page.evaluate(() => { window.__game.room(4); window.__game.lightAll(); window.__game.teleport(0, -3.4); });
+  await page.waitForTimeout(600);
+  await page.tap("#act");
+  await page.waitForSelector("#dialog:not([hidden])", { timeout: 6000 });
+  for (let i = 0; i < 14 && (await page.isVisible("#dialog")); i++) {
+    await page.tap("#dialog");
+    await page.waitForTimeout(260);
+  }
+  await page.waitForSelector("#battle .options button:not([disabled])", { timeout: 6000 });
+  await page.waitForTimeout(300);
+  const cue = () => page.evaluate(() => {
+    const p = document.querySelector("#battle .panel");
+    return { over: p.scrollHeight - p.scrollTop - p.clientHeight > 2, shown: getComputedStyle(document.querySelector("#battle .scroll-cue span")).display !== "none" };
+  });
+  const first = await cue();
+  check(first.shown === first.over, `on a small phone held sideways, the "More below" cue shows exactly when the question panel has more to scroll (${first.over ? "it does" : "it fits"})`);
+  await page.evaluate(() => { const p = document.querySelector("#battle .panel"); p.scrollTop = p.scrollHeight; });
+  await page.waitForTimeout(150);
+  check(!(await cue()).shown, "the cue goes once the bottom of the panel is in view");
+  await ctx.close();
+};
+
 try {
   await playthrough();
   await rotateMidQuestion();
+  await scrollCue();
   await touchSafety();
   await cluePointer();
   await lunge(false);
