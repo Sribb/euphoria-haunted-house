@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lesson integrity check",
+      "description": "Verify that every choiceQuestion and trueFalseQuestion call in the room scripts points at real lesson content and that no question or option text is hand-typed. Runs scripts/check-lessons.mjs.",
+      "trigger": "PostFileSave",
+      "matcher": "(content/euphoria/.*\\.json|src/game/.*-script\\.ts|src/game/lesson\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "npm run check:lessons"
+      },
+      "timeout": 30
+    }
+  ]
+}

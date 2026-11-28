@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck on save",
+      "description": "Run tsc --noEmit after any TypeScript file under src/ or tests/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(src|tests)/.*\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "npm run typecheck --silent"
+      },
+      "timeout": 120
+    }
+  ]
+}

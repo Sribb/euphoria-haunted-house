@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "File length check",
+      "description": "Warn when a saved .ts or .css file under src/ exceeds the project's 500-line limit. Runs scripts/check-length.mjs with the saved file path.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/check-length.mjs"
+      },
+      "timeout": 15
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+/**
+ * check-lessons.mjs
+ *
+ * What it checks (and why):
+ *   The product rule is that every question, answer option, and correct-answer index
+ *   the ghosts ask must come word-for-word from Euphoria's lesson JSON, never typed
+ *   by hand in a room script. This script statically verifies that for every
+ *   choiceQuestion() and trueFalseQuestion() call in the five *-script.ts files:
+ *
+ *   choiceQuestion(n, type, nth):
+ *     - lesson n exists in investing-fundamentals-1-5.json
+ *     - the nth step of that type exists
+ *     - the step's correct index is within its options array
+ *
+ *   trueFalseQuestion(n, startsWith, ...):
+ *     - lesson n exists
+ *     - exactly one statement in the trueFalse set starts with the prefix
+ *
+ *   Both checks also confirm that no raw question/option string is passed as the
+ *   first argument (the first argument must be a numeric literal, not a string).
+ *
+ * Usage:
+ *   node scripts/check-lessons.mjs          (called by npm run check:lessons)
+ */
+
+import { readFileSync } from "fs";
+import { resolve, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+// ── Load the lesson data ────────────────────────────────────────────────────
+
+const dataPath = resolve(ROOT, "content/euphoria/investing-fundamentals-1-5.json");
+const data = JSON.parse(readFileSync(dataPath, "utf8"));
+const lessons = data.lessons;
+
+function getLesson(n) {
+  const l = lessons[n - 1];
+  if (!l) return null;
+  return l;
+}
+
+function stepsOfType(lesson, type) {
+  return lesson.steps.filter((s) => s.type === type);
+}
+
+// ── Script files to check ──────────────────────────────────────────────────
+
+const SCRIPT_FILES = [
+  "src/game/foyer-script.ts",
+  "src/game/cellar-script.ts",
+  "src/game/clocktower-script.ts",
+  "src/game/gallery-script.ts",
+  "src/game/kitchen-script.ts",
+];
+
+// ── Regexes to extract calls ───────────────────────────────────────────────
+
+// choiceQuestion(n, "type") or choiceQuestion(n, "type", nth)
+const CHOICE_RE = /choiceQuestion\(\s*(\d+)\s*,\s*"(microCheck|quiz)"\s*(?:,\s*(\d+)\s*)?\)/g;
+
+// trueFalseQuestion(n, "startsWith", ...)
+// The prefix is the second argument (a string literal).
+const TF_RE = /trueFalseQuestion\(\s*(\d+)\s*,\s*"([^"]+)"\s*,/g;
+
+// Detect hand-typed strings as first argument (a string where a number is expected)
+const BAD_CHOICE_RE = /choiceQuestion\(\s*"/g;
+const BAD_TF_RE = /trueFalseQuestion\(\s*"/g;
+
+// ── Run checks ─────────────────────────────────────────────────────────────
+
+let errors = 0;
+
+function fail(file, line, msg) {
+  process.stderr.write(`${file}:${line}: ${msg}\n`);
+  errors++;
+}
+
+/** Return 1-based line number for a character offset in source text. */
+function lineOf(src, offset) {
+  return src.slice(0, offset).split("\n").length;
+}
+
+for (const rel of SCRIPT_FILES) {
+  const filePath = resolve(ROOT, rel);
+  let src;
+  try {
+    src = readFileSync(filePath, "utf8");
+  } catch {
+    fail(rel, 1, `cannot read file`);
+    continue;
+  }
+
+  // Check for hand-typed first args (would be a bug: "lesson n" is always a number)
+  for (const re of [BAD_CHOICE_RE, BAD_TF_RE]) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      fail(rel, lineOf(src, m.index), `first argument to ${m[0].replace(/\(\s*".*/, "()")} must be a lesson number, not a string`);
+    }
+  }
+
+  // Check choiceQuestion calls
+  CHOICE_RE.lastIndex = 0;
+  let m;
+  while ((m = CHOICE_RE.exec(src)) !== null) {
+    const line = lineOf(src, m.index);
+    const n = parseInt(m[1], 10);
+    const type = m[2];
+    const nth = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+
+    const lsn = getLesson(n);
+    if (!lsn) {
+      fail(rel, line, `choiceQuestion: lesson ${n} does not exist (only ${lessons.length} lessons)`);
+      continue;
+    }
+
+    const steps = stepsOfType(lsn, type);
+    if (nth >= steps.length) {
+      fail(rel, line, `choiceQuestion: lesson ${n} has ${steps.length} step(s) of type "${type}", index ${nth} is out of range`);
+      continue;
+    }
+
+    const step = steps[nth];
+    if (!Array.isArray(step.options) || step.options.length === 0) {
+      fail(rel, line, `choiceQuestion: lesson ${n} "${type}"[${nth}] has no options array`);
+      continue;
+    }
+    if (typeof step.correct !== "number" || step.correct < 0 || step.correct >= step.options.length) {
+      fail(rel, line, `choiceQuestion: lesson ${n} "${type}"[${nth}] correct index ${step.correct} is out of range (${step.options.length} options)`);
+    }
+  }
+
+  // Check trueFalseQuestion calls
+  TF_RE.lastIndex = 0;
+  while ((m = TF_RE.exec(src)) !== null) {
+    const line = lineOf(src, m.index);
+    const n = parseInt(m[1], 10);
+    const prefix = m[2];
+
+    const lsn = getLesson(n);
+    if (!lsn) {
+      fail(rel, line, `trueFalseQuestion: lesson ${n} does not exist`);
+      continue;
+    }
+
+    const tfSteps = stepsOfType(lsn, "trueFalse");
+    if (tfSteps.length === 0) {
+      fail(rel, line, `trueFalseQuestion: lesson ${n} has no trueFalse step`);
+      continue;
+    }
+
+    const allStatements = tfSteps.flatMap((s) => s.statements ?? []);
+    const matches = allStatements.filter((x) => x.s.startsWith(prefix));
+    if (matches.length === 0) {
+      fail(rel, line, `trueFalseQuestion: lesson ${n} has no true-or-false statement starting "${prefix}"`);
+    } else if (matches.length > 1) {
+      fail(rel, line, `trueFalseQuestion: lesson ${n} has ${matches.length} statements starting "${prefix}" — prefix is ambiguous`);
+    }
+  }
+}
+
+// ── Report ─────────────────────────────────────────────────────────────────
+
+if (errors === 0) {
+  console.log(`check:lessons — all ${SCRIPT_FILES.length} room scripts OK: every choiceQuestion and trueFalseQuestion points at real lesson content.`);
+  process.exit(0);
+} else {
+  process.exit(1);
+}
