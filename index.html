@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="/src/ui/cards.css" />
     <link rel="stylesheet" href="/src/ui/encounter.css" />
     <link rel="stylesheet" href="/src/ui/movie.css" />
+    <link rel="stylesheet" href="/src/ui/map.css" />
   </head>
   <body>
     <div id="stage">
@@ -44,6 +45,7 @@
           </div>
         </div>
         <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">Sound on</button>
+        <button id="map-btn" type="button" aria-label="Open the mansion map (M)">Map</button>
       </header>
 
       <div id="prompt" hidden><kbd>E</kbd><span></span></div>
@@ -90,7 +92,7 @@
         <i class="divider" aria-hidden="true"></i>
         <p class="sub">Every room is a lesson. Every ghost is a question.</p>
         <button id="start" type="button" disabled>Loading...</button>
-        <p class="hint"><span class="hint-keys">Move with WASD or the arrow keys. Press E to look at things.</span><span class="hint-touch">Drag on the left side of the screen to move. Tap the button to look at things.</span></p>
+        <p class="hint"><span class="hint-keys">Move with WASD or the arrow keys. Press E to look at things and M for the map.</span><span class="hint-touch">Drag on the left side of the screen to move. Tap the button to look at things, and the map icon for the map.</span></p>
       </section>
 
       <section id="intro" class="card" hidden>
@@ -104,7 +106,7 @@
           <li><span class="icon" data-icon="ghost" aria-hidden="true"></span><span><b>Face the ghost.</b> With all three candles lit, answer its questions to set it free and open the next door.</span></li>
         </ol>
         <button id="begin" type="button">Start exploring</button>
-        <p class="hint"><span class="hint-keys">Move with WASD or the arrow keys. Press E to look at things.</span><span class="hint-touch">Drag on the left side of the screen to move. Tap the button to look at things.</span></p>
+        <p class="hint"><span class="hint-keys">Move with WASD or the arrow keys. Press E to look at things and M for the map.</span><span class="hint-touch">Drag on the left side of the screen to move. Tap the button to look at things, and the map icon for the map.</span></p>
       </section>
 
       <section id="end" class="card" hidden>
@@ -141,6 +143,17 @@
           <div class="pips" aria-hidden="true"></div>
         </div>
         <button type="button" class="continue" hidden>Continue</button>
+      </section>
+
+      <!-- the mansion map: a cutaway of the house drawn by src/ui/map.ts; screen readers get the list instead -->
+      <section id="map" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+        <div class="map-frame">
+          <h2 id="map-title">The mansion</h2>
+          <div id="map-plan" aria-hidden="true"></div>
+          <ul id="map-sr-list" class="sr-only"></ul>
+          <p id="map-next-step"></p>
+          <button id="map-close" class="gilded" type="button">Close map</button>
+        </div>
       </section>
 
       <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>

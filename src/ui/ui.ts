@@ -44,7 +44,7 @@ export class UI {
     // listens for the same keys on the window (and cancels Space, to stop the page scrolling), so without
     // this Space would not press the button and Enter would also act in the room.
     this.stage.addEventListener("keydown", (e) => {
-      const onControl = e.target instanceof Element && e.target.closest(".card button, .card a, #mute");
+      const onControl = e.target instanceof Element && e.target.closest(".card button, .card a, #mute, #map-btn, #map button");
       if (onControl && (e.code === "Space" || e.code === "Enter")) e.stopPropagation();
     });
     const panel = this.battleEl.querySelector(".panel") as HTMLElement;

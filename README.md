@@ -55,7 +55,7 @@ The property tests in `tests/unit/` throw thousands of generated inputs at the g
 
 The browser test frees every ghost, walks through every door to the end card, reloads mid-house to check the save, taps through an encounter on a phone-sized touch screen, and checks the clue arrow, the "More below" cue on small phones, the ghost's lunge and reduced motion.
 
-Controls: WASD or the arrow keys to move. E, Space or Enter to look at things and advance text. 1 to 4 to answer. On a phone, drag on the left side of the screen to move and tap the button to act. The game respects reduced motion: it turns off shake, flicker and animation.
+Controls: WASD or the arrow keys to move. E, Space or Enter to look at things and advance text. 1 to 4 to answer. M opens the mansion map. On a phone, drag on the left side of the screen to move, tap the button to act, and tap the map icon under the sound button for the map. The game respects reduced motion: it turns off shake, flicker and animation.
 
 ## How it is made
 

@@ -1,0 +1,129 @@
+/* The mansion map (src/ui/map.ts): a cutaway of the house in the dialog's frame. Freed rooms are lit candle
+   gold with their ghost at peace, the room you are in is marked, and rooms still ahead are dark and nameless.
+   Everything sits on whole art pixels (var(--s)) and nothing on it loops. */
+
+#map {
+  position: absolute; inset: 0; z-index: 40; display: grid; padding: 12px;
+  background: rgba(11, 7, 20, 0.82); overflow: auto; overscroll-behavior: contain; touch-action: pan-y;
+}
+/* auto margins centre the frame when it fits and let it start at the top (and scroll) when it does not */
+.map-frame {
+  margin: auto; width: min(600px, 100%); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--s));
+  padding: calc(4 * var(--s)) calc(4 * var(--s)) calc(2 * var(--s));
+  border: calc(11 * var(--s)) solid transparent;
+  border-image: url("../../assets/third-party/fantasy-ui-borders/haunted/frame-dialog.png") 11 fill / calc(11 * var(--s)) stretch;
+  image-rendering: pixelated; animation: open 160ms steps(4) backwards;
+}
+#map-title { margin: 0; font: 400 42px/1 "Jacquard 12", "Jersey 10", serif; color: var(--candle-light); text-shadow: 0 var(--s) 0 var(--violet-deep); }
+#map-next-step { margin: 0; font-size: var(--t-small); line-height: 1.1; color: var(--ink); text-align: center; }
+#map-close { margin-top: calc(2 * var(--s)); }
+#map-plan { width: 100%; }
+
+/* the house: a spire and tower on top, the main floors, then the cellar below the ground line */
+.map-house { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.map-wall {
+  display: flex; flex-direction: column; gap: calc(2 * var(--s)); padding: calc(2 * var(--s));
+  background: var(--stone); box-shadow: 0 0 0 var(--s) var(--stone-light), 0 0 0 calc(2 * var(--s)) var(--outline);
+}
+.map-tower { width: 52%; display: flex; flex-direction: column; align-items: center; }
+.map-tower .map-wall { width: 100%; }
+.map-spire { display: flex; justify-content: center; margin-bottom: calc(-1 * var(--s)); }
+.map-spire svg { display: block; }
+.map-main { width: 100%; }
+.map-pair { display: flex; gap: calc(2 * var(--s)); }
+.map-pair > .map-room { flex: 1 1 0; }
+/* below ground: dark earth under a fog-grey ground line */
+.map-earth {
+  width: calc(100% + 8 * var(--s)); margin-top: calc(2 * var(--s)); padding: calc(4 * var(--s)) calc(8 * var(--s)) calc(3 * var(--s));
+  background: var(--k); box-shadow: inset 0 calc(2 * var(--s)) 0 var(--fog-deep);
+}
+.map-earth .map-wall { width: 100%; }
+
+/* one room */
+.map-room {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--s));
+  padding: calc(2 * var(--s)) calc(3 * var(--s)) calc(3 * var(--s));
+  background: var(--outline); box-shadow: inset 0 0 0 var(--s) var(--stone-deep);
+}
+.map-room-head { align-self: stretch; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.map-room-head b {
+  flex: none; font: 8px/1 "Press Start 2P", monospace; color: var(--wick); background: var(--fog);
+  padding: 4px 4px 3px 5px; box-shadow: 0 0 0 var(--s) var(--outline);
+}
+.map-room-name { min-width: 0; font-size: var(--t-small); line-height: 0.9; color: var(--muted); }
+.map-room-body { align-self: stretch; display: flex; align-items: flex-end; justify-content: center; gap: calc(4 * var(--s)); }
+.map-room-art { min-height: calc(32 * var(--s)); display: flex; align-items: flex-end; justify-content: center; gap: calc(3 * var(--s)); }
+.map-room-art svg { display: block; }
+.map-room-candles { display: flex; align-items: flex-end; gap: var(--s); padding-bottom: var(--s); }
+.map-room-candles svg { display: block; width: calc(6 * var(--s)); height: auto; }
+.map-foot-text { font: 8px/1 "Press Start 2P", monospace; color: var(--fog); text-transform: uppercase; }
+.map-lock { width: calc(16 * var(--s)); height: calc(16 * var(--s)); margin-bottom: calc(4 * var(--s)); background: url("../../assets/third-party/graveyard-1bit/haunted/icons/bone/lock.png") 0 0 / 100% 100%; opacity: 0.6; }
+
+/* freed: lit candle gold, the ghost at peace */
+.map-room.is-freed { background: var(--candle-deep); box-shadow: inset 0 0 0 var(--s) var(--candle), inset 0 0 0 calc(2 * var(--s)) var(--candle-deep), inset 0 0 0 calc(3 * var(--s)) var(--wick); }
+.map-room.is-freed .map-room-name { color: var(--candle-light); }
+.map-room.is-freed .map-room-head b { background: var(--candle-light); }
+/* the room you are in, still haunted: dim violet, its candles so far */
+.map-room.is-current { background: var(--stone-deep); box-shadow: inset 0 0 0 var(--s) var(--violet-mid); }
+.map-room.is-current .map-room-name { color: var(--ink); }
+.map-room.is-current .map-room-head b { background: var(--violet); }
+/* "You are here", as a candle plate on the room's top edge */
+.map-here {
+  position: absolute; top: calc(-3 * var(--s)); right: calc(2 * var(--s)); font: 8px/1 "Press Start 2P", monospace;
+  color: var(--wick); background: var(--candle-light); padding: 4px 5px 3px; box-shadow: 0 var(--s) 0 var(--candle-deep), 0 0 0 var(--s) var(--outline);
+  white-space: nowrap;
+}
+
+/* the HUD's Map button: iron frame like the Sound button, with the folded-map icon */
+#map-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 4px;
+  border: calc(6 * var(--s)) solid transparent;
+  border-image: url("../../assets/third-party/fantasy-ui-borders/haunted/frame-iron.png") 11 fill / calc(11 * var(--s)) stretch;
+  background: none; box-shadow: none; image-rendering: pixelated;
+  font-family: "Jersey 10", monospace; font-size: var(--t-small); line-height: 1; color: var(--muted); white-space: nowrap; pointer-events: auto;
+}
+.map-btn-icon { display: block; width: calc(16 * var(--s)); height: calc(11 * var(--s)); }
+.map-btn-icon svg { display: block; }
+#map-btn:hover, #map-btn:focus-visible { color: var(--candle-light); }
+#map-btn:active { transform: translateY(var(--s)); }
+/* Wide screens: Map sits beside Sound, and the status panel leaves room for both. Narrower screens keep the
+   status panel's width: Map becomes a square icon under Sound, and the room-name toast drops below them both. */
+@media (min-width: 1001px) { #hud .status { max-width: min(640px, calc(100% - 310px)); } }
+@media (max-width: 1000px) {
+  #map-btn { position: absolute; right: 0; top: 64px; width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+  #toast { top: 142px; }
+}
+@media (max-width: 1000px) and (max-height: 520px) { #toast { top: 166px; } }
+
+@media (max-width: 640px) {
+  #map { padding: 8px; }
+  .map-frame { padding: calc(2 * var(--s)) calc(2 * var(--s)) var(--s); gap: calc(3 * var(--s)); }
+  #map-title { font-size: 36px; }
+  .map-room { padding: calc(2 * var(--s)) calc(2 * var(--s)) calc(2 * var(--s)); }
+  .map-room-name { font-size: var(--t-tiny); }
+  .map-tower { width: 64%; }
+}
+/* a short screen (a small laptop, a phone on its side): the plan on the left, its words and Close on the right */
+@media (max-height: 760px) and (min-width: 641px) {
+  .map-frame {
+    width: min(820px, 100%); display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-areas: "plan title" "plan next" "plan close"; align-content: center; align-items: center; justify-items: center;
+    column-gap: calc(6 * var(--s));
+  }
+  #map-title { grid-area: title; align-self: end; }
+  #map-plan { grid-area: plan; }
+  #map-next-step { grid-area: next; }
+  #map-close { grid-area: close; align-self: start; }
+}
+/* a phone on its side: the art steps down to fit the height, and the spire shrinks with it */
+@media (max-height: 520px) {
+  #map { padding: 8px; }
+  .map-frame { padding: var(--s) calc(2 * var(--s)); border-width: 16px; border-image-width: 16px; }
+  #map-title { font-size: 32px; }
+  .map-room { gap: var(--s); padding: var(--s) calc(2 * var(--s)) calc(2 * var(--s)); }
+  .map-room-art { min-height: 0; }
+  .map-room-art svg { width: auto; height: calc(12 * var(--s)); }
+  .map-lock { width: calc(10 * var(--s)); height: calc(10 * var(--s)); margin-bottom: 0; }
+  .map-spire svg { width: auto; height: calc(8 * var(--s)); }
+  .map-earth { margin-top: var(--s); padding: calc(3 * var(--s)) calc(6 * var(--s)) calc(2 * var(--s)); }
+}

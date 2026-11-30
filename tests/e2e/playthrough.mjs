@@ -227,8 +227,106 @@ const scrollCue = async () => {
   await ctx.close();
 };
 
+/** The mansion map: opens with M or the HUD button, shows every room's state, pauses the room, and fits a phone. */
+const mansionMap = async () => {
+  const SAVE = "euphoria-haunted-v2";
+  // in house order (the plan draws the tower first, so sort by room number)
+  const tiles = (page) => page.$$eval("#map .map-room", (els) => els.sort((a, b) => a.dataset.num - b.dataset.num).map((e) => ({
+    key: e.dataset.key,
+    state: ["freed", "current", "locked"].find((s) => e.classList.contains(`is-${s}`)),
+    here: e.classList.contains("is-here"),
+    name: e.querySelector(".map-room-name").textContent,
+  })));
+  const states = (t) => t.map((r) => `${r.state}${r.here ? "+here" : ""}`).join(" ");
+  const next = (page) => page.textContent("#map-next-step");
+
+  // a fresh house, in the Foyer
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await start(page);
+  await page.waitForTimeout(400);
+  await page.keyboard.press("KeyM");
+  await page.waitForTimeout(250);
+  let t = await tiles(page);
+  check(await page.isVisible("#map") && t.length === 5, "M opens the mansion map, with all five rooms");
+  check(states(t) === "current+here locked locked locked locked" && t.slice(1).every((r) => r.name === "???"),
+    `at the start the Foyer is marked and the other four rooms are dark and nameless (${states(t)})`);
+  check((await next(page)) === "Next: light the three candles in the Foyer.", `the map says what to do next (${await next(page)})`);
+  check(await page.evaluate(() => document.activeElement?.id === "map-close"), "focus moves to the map's Close button");
+  // the room is paused: walking does nothing, and E next to a clue does not start its movie
+  const at = await page.evaluate(() => { const id = window.__game.clueIds()[0]; return window.__game.clueAt(id); });
+  await page.evaluate(([x, , z]) => window.__game.teleport(x, z), at);
+  const before = (await page.evaluate(() => window.__game.state)).player;
+  await page.keyboard.down("KeyW");
+  await page.waitForTimeout(300);
+  await page.keyboard.up("KeyW");
+  await page.keyboard.press("KeyE");
+  await page.waitForTimeout(300);
+  const after = (await page.evaluate(() => window.__game.state)).player;
+  check(Math.hypot(after[0] - before[0], after[2] - before[2]) < 0.01 && (await page.isHidden("#movie")), "while the map is open the player cannot move and E does not examine the clue");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  check(await page.isHidden("#map") && (await page.isHidden("#movie")) && (await page.evaluate(() => document.activeElement?.id === "view")),
+    "Escape closes the map, the E pressed under it is dropped, and focus goes back to the room");
+  // it cannot open while a ghost is talking
+  await page.evaluate(() => { window.__game.lightAll(); window.__game.teleport(0, -3.4); });
+  await page.waitForTimeout(400);
+  await page.keyboard.press("KeyE");
+  await page.waitForSelector("#dialog:not([hidden])", { timeout: 6000 });
+  await page.keyboard.press("KeyM");
+  await page.waitForTimeout(250);
+  check(await page.isHidden("#map"), "M does nothing while the ghost is talking");
+  check(errors.length === 0, `no page errors on the map ${errors.slice(0, 2).join(" | ")}`);
+  await ctx.close();
+
+  // the two moments around a door, set up from a save
+  const moment = async (save, viewport, touch) => {
+    const c = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1 });
+    const p = await c.newPage();
+    await start(p, touch);
+    await p.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [SAVE, save]);
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector("#start:not([disabled])", { timeout: 15000 });
+    await (touch ? p.tap("#start") : p.click("#start"));
+    await p.waitForTimeout(500);
+    if (touch) await p.tap("#map-btn"); else await p.keyboard.press("KeyM");
+    await p.waitForTimeout(250);
+    return { c, p };
+  };
+  let m = await moment({ room: 0, found: [], freed: true }, { width: 1280, height: 800 }, false);
+  t = await tiles(m.p);
+  check(states(t) === "freed+here locked locked locked locked", `once the Foyer's ghost is free, the Foyer is lit and still marked (${states(t)})`);
+  check((await next(m.p)) === "Next: walk through the open door to the Cellar.", `and the map points at the door (${await next(m.p)})`);
+  await m.c.close();
+
+  // on a phone, in the Cellar: the Map button opens it by tap, and the whole map fits the screen's width
+  m = await moment({ room: 1, found: [], freed: false }, { width: 390, height: 844 }, true);
+  t = await tiles(m.p);
+  check(await m.p.isVisible("#map") && states(t) === "freed current+here locked locked locked" && t[0].name === "The Foyer",
+    `on a phone the Map button opens it: the Foyer freed, the Cellar marked, three rooms dark (${states(t)})`);
+  const fit = await m.p.evaluate(() => {
+    const out = (el) => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5; };
+    const btn = document.getElementById("map-btn").getBoundingClientRect(), mute = document.getElementById("mute").getBoundingClientRect();
+    return {
+      outside: [...document.querySelectorAll("#map .map-frame, #map .map-room")].filter(out).length,
+      clipped: [...document.querySelectorAll("#map .map-room-name")].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+      overlap: !(btn.top >= mute.bottom || btn.bottom <= mute.top || btn.left >= mute.right || btn.right <= mute.left),
+      size: [Math.round(btn.width), Math.round(btn.height)],
+    };
+  });
+  check(fit.outside === 0 && fit.clipped === 0, `on a 390 px phone every room fits the screen and no room name is cut off (${fit.outside} outside, ${fit.clipped} cut)`);
+  check(!fit.overlap && fit.size[0] >= 56 && fit.size[1] >= 56, `the Map button is a full 56 px target clear of the Sound button (${fit.size.join("x")})`);
+  await m.p.tap("#map-close");
+  await m.p.waitForTimeout(300);
+  check(await m.p.isHidden("#map"), "tapping Close map closes it");
+  await m.c.close();
+};
+
 try {
   await playthrough();
+  await mansionMap();
   await rotateMidQuestion();
   await scrollCue();
   await touchSafety();

@@ -22,6 +22,7 @@ import { spriteToSvgMarkup } from "./lib/pixel/svg";
 import { MoviePlayer } from "./ui/movie";
 import { CluePointer } from "./ui/pointer";
 import { UI } from "./ui/ui";
+import { wireMap } from "./ui/map";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SAVE_KEY = "euphoria-haunted-v2";
@@ -342,6 +343,8 @@ muteBtn.addEventListener("click", () => {
   // back to the room, so the next Space or Enter acts in the game and does not flip the sound again
   ui.focusGame();
 });
+// the mansion map (M or the HUD's Map button) pauses the room while it is open
+wireMap(ROOMS, ui, input, () => phase === "explore" && !ui.busy, () => ({ index: roomIndex, lit, freed }));
 document.getElementById("restart")!.addEventListener("click", () => {
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SCORE_KEY); } catch { /* nothing to clear */ }
   location.reload();
@@ -469,6 +472,7 @@ if (import.meta.env.DEV) {
       movieAt: (id: string, ms: number) => void playMovie(id, ms),
       movieBeats: (id: string) => buildPlan([script.movies[id].lesson]).lessons[0].beats.map((b) => [b.start, b.end, b.motion]),
       clueIds: () => room.clues.map((c) => c.id),
+      clueAt: (id: string) => room.clues.find((c) => c.id === id)!.at.toArray(),
       answerKey: () => script.questions.map((q) => q.correct),
       /** Lights every candle without the movies, for quick visual checks. */
       lightAll: () => {

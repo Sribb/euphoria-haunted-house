@@ -9,6 +9,7 @@ import { GAMBLER_SPRITES } from "./gambler";
 import { MISER_SPRITES } from "./miser";
 import { PLAYER_SPRITES } from "./player";
 import { PROP_SPRITES } from "./props";
+import { MANSION_MAP_SPRITES } from "./mansion-map";
 
 export * from "./candle";
 export * from "./foyer";
@@ -20,6 +21,7 @@ export * from "./gambler";
 export * from "./miser";
 export * from "./player";
 export * from "./props";
+export * from "./mansion-map";
 
 /** Every haunted sprite, in the order a room uses them. */
 export const HAUNTED_ART: PixelSprite[] = [
@@ -32,5 +34,6 @@ export const HAUNTED_ART: PixelSprite[] = [
   ...CANDLE_SPRITES,
   ...FOYER_SPRITES,
   ...PROP_SPRITES,
+  ...MANSION_MAP_SPRITES,
   ...Object.values(PLAYER_SPRITES),
 ];
