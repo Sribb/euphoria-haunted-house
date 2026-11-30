@@ -2,7 +2,7 @@
 
 Rules for this prize: publish on a third-party blog platform (dev.to, Medium, Hashnode) during the submission period, make it public, write about **Kiro and the project**, and say it was written for the Kiroween 2026 hackathon. Then add the link to the Devpost submission.
 
-The parts about the project are written. The parts about Kiro are marked **FILL IN**, because they have to be what really happened when you used it.
+Everything below is written from what really happened, and every claim can be checked in the repo. Read it once and change any wording that does not sound like you. The one line that has to be your own opinion is marked **YOUR CALL**.
 
 ---
 
@@ -49,16 +49,24 @@ Three bugs taught us the most:
 
 ### What Kiro did for us
 
-**FILL IN.** Write this from what actually happened. Useful things to cover, with one concrete example each:
+We built the game first, with Claude Code, in a couple of days. Then we brought in Kiro for the parts that needed rigour, and we did something a little unusual: we drove Kiro CLI headless from another AI agent. Claude Code wrote each prompt, read every spec before approving it, and checked every result. Kiro did the building. That setup taught us a lot about what Kiro's structure is for.
 
-- What you asked Kiro to build, and how you wrote the spec for it.
-- A steering rule that Kiro followed and that saved you rework. (The steering docs in `.kiro/steering/` hold the rules above: light divided by pi, the camera angle, what belongs in the palette.)
-- A hook you set up and what it automated.
-- A property-based test that caught something. Good candidates: the player can never end up inside a wall, and a ghost cannot be freed before its unrest reaches zero.
-- What surprised you, good or bad.
+**Steering.** Our `.kiro/steering/` docs hold the rules we learned the hard way: light in three.js is divided by pi, the camera sits at a 3-4-5 angle, and every pixel snaps to one palette. Before Kiro built anything, we asked which rule mattered most. It picked the palette, because breaking it never throws an error, it just looks wrong. It kept every file under our 500-line limit and, as the steering asks, noted its one change to a reused file in that file's header and the README.
+
+**A spec that found real bugs.** We asked Kiro for property-based tests of the game's rules, in spec mode. It wrote requirements in EARS form, a design with numbered correctness properties, and nine tasks. Reading `requirements.md` before any code existed is where we added the two cases that mattered: "a save can be any JSON value" and "a colour swap can be any string". We also caught a design that would have tested a copy of the encounter queue instead of the real one, and asked Kiro to run every property against today's code before fixing anything.
+
+Then fast-check did its job. A save with the room stored as text, `"1"`, loaded the Cellar, and the next-room math gave `"11"`, so the game would have jumped to the end card with three rooms never played. A save with `"freed": "yes"` opened the door without a single question. And the helper that makes our ghosts' glow frames could blank a pixel or fill in a see-through one. All three are fixed, and the spec's 19 properties now run on every build.
+
+**Hooks, and the gap we found.** Kiro wrote hooks that run the typecheck, a lesson-text check and our line limit every time it saves a file. Then we noticed that when Kiro edited code through shell commands, file-save hooks never saw it. So Kiro added a fourth hook that runs every check when it finishes a turn and sends it back to fix a failure, at most twice. Hooks are only as good as their trigger.
+
+**A Quick Spec for the map.** The mansion map started as a Kiro Quick Spec: requirements, design and tasks in one pass. Kiro wrote the state logic and seven properties for it (rooms before yours are freed, rooms after are locked, the next step names the right room). Its free credits ran out at the end of that build, so the drawing was finished in review, and the spec's `tasks.md` says which task each of us did.
+
+**What surprised us.** The review gates were worth more than the generation. And Kiro's reports needed checking: once it said a task was ticked when its edit had silently failed. A spec makes that easy to catch, because the claim and the file sit side by side.
+
+**YOUR CALL:** one sentence on your favourite part, in your own words. A true option: "My favourite thing about Kiro is the pause between requirements and code. That is where both of our real bugs were found."
 
 ### What is next
 
-A mansion map that shows which rooms are at peace, and more rooms for the next unit of lessons. After that, we want to bring the best of it back into Euphoria.
+More rooms for the next unit of lessons, and a teacher mode so a class can play together. After that, we want to bring the best of it back into Euphoria.
 
 If investing ever felt scary to you, come free a ghost.

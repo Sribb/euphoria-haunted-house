@@ -6,7 +6,7 @@ A haunted 3D pixel-art house you explore with a lantern. Every room is a real in
 
 [**Play it in your browser**](https://euphoria-haunted-house.vercel.app) · Built for [Kiroween 2026](https://kiroween.devpost.com), Costume Contest category · MIT licensed
 
-![The title screen of Euphoria Haunted House](docs/media/title.png)
+![The Miser is freed: warm light fills the Foyer and the door opens](docs/media/freed.gif)
 
 ## How a room plays
 

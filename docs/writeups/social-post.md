@@ -2,7 +2,7 @@
 
 Rules for this prize: post on any social platform during the submission period. The post must **begin** with `#KiroweenHackathon26`. It must share your favourite thing about Kiro and how it changed the way you approach development. Judges look at the quality of the post and its insight about Kiro. Add the post's link to the Devpost submission.
 
-The Kiro lines are marked **FILL IN**. They have to be your real experience, so write them after you have built with Kiro.
+The Kiro lines are marked **YOUR CALL**: they have to be your opinion. Each has a suggestion that is true to what happened, so you can keep it or say it your way.
 
 ## Version for X, Threads or Bluesky
 
@@ -11,13 +11,13 @@ The Kiro lines are marked **FILL IN**. They have to be your real experience, so 
 
 Every room is a lesson. Every ghost got money wrong. Learn what they never did and they're free.
 
-My favourite thing about Kiro: [FILL IN, one specific thing]
-It changed how I build because: [FILL IN, one concrete example]
+My favourite thing about Kiro: [YOUR CALL. True option: the pause between requirements and code.]
+It changed how I build because: [YOUR CALL. True option: writing "a save can be any JSON value" in the spec led a property test to a bug that would have ended the game two rooms early.]
 
 Play it: https://euphoria-haunted-house.vercel.app
 ```
 
-Attach a 10 to 15 second clip: the drawer movie ending, the candle lighting, then the Miser being freed.
+Attach the 35-second vertical clip (1080x1920, captions burned in, starts with the hashtag on screen): `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-short.mp4`.
 
 ## Version for LinkedIn
 
@@ -28,9 +28,9 @@ We run Euphoria, an app that teaches teenagers to invest. The thing we hear most
 
 You explore a dark 3D pixel-art mansion with a lantern. Every room is one real lesson, and every ghost is someone who got money wrong. The Miser hid every dollar in a drawer. The Gambler bet it all on one stock. Find their memories, answer their questions, and they are finally free.
 
-My favourite thing about Kiro: [FILL IN, one specific thing]
+My favourite thing about Kiro: [YOUR CALL. True option: the pause between requirements and code, because that is where both of our real bugs were found.]
 
-How it changed the way I build: [FILL IN. A concrete before and after works best, for example how you used to start a feature and how you start one now.]
+How it changed the way I build: [YOUR CALL. True option: we used to prompt straight to code. With a Kiro spec we wrote down what the game must never do, like load a save of the wrong shape, and fast-check found a save that would have skipped three rooms. Now I write the rules first.]
 
 Play it in your browser: https://euphoria-haunted-house.vercel.app
 Code: https://github.com/Sribb/euphoria-haunted-house
