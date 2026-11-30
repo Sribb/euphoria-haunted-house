@@ -8,6 +8,8 @@ A haunted 3D pixel-art house you explore with a lantern. Every room is a real in
 
 ![The Miser is freed: warm light fills the Foyer and the door opens](docs/media/freed.gif)
 
+**For judges, in two minutes:** [play it](https://euphoria-haunted-house.vercel.app) (the Foyer takes about four minutes, no login) · [every Kiro run, with prompts and credits](docs/kiro-log.md) · [the property-tests spec](.kiro/specs/property-tests/) and [its Findings](.kiro/specs/property-tests/design.md#findings) · [the mansion-map spec](.kiro/specs/mansion-map/) · [the hooks](.kiro/hooks/) · [the steering](.kiro/steering/)
+
 ## How a room plays
 
 1. **Explore.** Walk the dark room with your lantern. Moonlight falls through the windows and jack-o'-lanterns flicker.
