@@ -97,6 +97,9 @@ On November 28, 2026, Kiro was brought in. Kiro CLI 3.7.0 ran headless, and Clau
 
 - **Agent hooks** in `.kiro/hooks/`: a typecheck, a lesson-text check and the 500-line limit on every source file Kiro saves with its file tools, plus all of those and the property tests whenever Kiro finishes a turn, which also catches files it changed through the shell.
 - **The `property-tests` spec** in `.kiro/specs/property-tests/`: requirements, design and tasks, then 19 property tests with Vitest and fast-check. Its Findings list the bugs the properties found and how they were fixed.
+- **The `mansion-map` spec** in `.kiro/specs/mansion-map/`: a Quick Spec, then `mapState()` and 7 more property tests. Kiro's free credits ran out at the end of that build, so the map's drawing and browser checks were finished in review; its `tasks.md` says who did each task.
+
+Every Kiro run, with its prompt, its credits, what came back and what review changed, is in [`docs/kiro-log.md`](docs/kiro-log.md).
 
 The `.kiro/steering/` docs describe the product, the stack, the structure, the pixel-art rules and the UI style, and Kiro loads all of them in every session.
 

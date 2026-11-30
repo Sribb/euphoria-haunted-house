@@ -114,4 +114,6 @@ Kiro then pulled four small pure functions out of the game (save parsing, moveme
 
 **What we learned about Kiro.** The review gates were the most useful part. Reading `requirements.md` before any code existed is where we added the two cases that later found real bugs: "a save can be any JSON value" and "a swap can be any string". Property tests are only worth something when they run the shipped code, not a copy of it. And hooks need the right trigger: file-save hooks miss edits made through the shell, so a check at the end of each turn is the safety net.
 
+**The full record.** Every Kiro run, with the exact prompt, the credits it used, what came back and what review changed, is in `docs/kiro-log.md` in the repo.
+
 **Kiro surfaces used.** Kiro CLI (V3 agent, headless, spec mode and default mode), steering, hooks, specs (requirements-first and Quick Spec) and property-based testing. We did not use the IDE, Web, Crew or powers.
