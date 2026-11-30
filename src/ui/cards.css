@@ -157,3 +157,6 @@
   .divider { width: 192px; height: 18px; margin: 4px auto; background-size: 192px 100%; }
   .card .sub { font-size: var(--t-small); margin-bottom: 8px; }
 }
+/* what the Share button just did ("Image saved, and a line with the link is copied.") */
+#end .said { margin: 4px 0 0; min-height: 1em; font-size: var(--t-small); line-height: 1; color: var(--muted); }
+#end .said:empty { display: none; }

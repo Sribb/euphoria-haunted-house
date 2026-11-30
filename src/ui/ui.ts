@@ -1,5 +1,6 @@
 import { candleLit, candleUnlit } from "../art/candle";
 import { spriteToSvgMarkup } from "../lib/pixel/svg";
+import { shareResult } from "./share";
 import type { PixelSprite } from "../lib/pixel/types";
 import type { Page, Question } from "../game/room";
 
@@ -420,6 +421,14 @@ export class UI {
       (li.querySelector(".point") as HTMLElement).textContent = r.point;
       recap.append(li);
     }
+    // a finished house becomes a picture to share: the ghosts freed, the score, the link
+    const share = $("#share") as HTMLButtonElement;
+    share.onclick = async () => {
+      share.disabled = true;
+      const ghosts = card.recap.map((r) => ({ name: r.ghost, face: r.face }));
+      $("#share-said").textContent = await shareResult({ whole, ghosts, ...card.score }).catch(() => "Sharing did not work on this browser.");
+      share.disabled = false;
+    };
     $("#end").hidden = false;
     // without preventScroll a short landscape screen opens the card scrolled down past its title and score
     $("#keep").focus({ preventScroll: true });

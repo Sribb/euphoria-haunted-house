@@ -474,6 +474,7 @@ if (import.meta.env.DEV) {
       clueIds: () => room.clues.map((c) => c.id),
       clueAt: (id: string) => room.clues.find((c) => c.id === id)!.at.toArray(),
       answerKey: () => script.questions.map((q) => q.correct),
+      questions: () => script.questions.map((q) => ({ prompt: q.prompt, correct: q.correct })),
       /** Lights every candle without the movies, for quick visual checks. */
       lightAll: () => {
         for (const c of room.clues) if (!c.found) { c.found = true; c.wisp.group.visible = false; room.candles[c.candle].setLit(); lit++; }

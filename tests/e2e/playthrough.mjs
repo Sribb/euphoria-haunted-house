@@ -85,6 +85,11 @@ const playthrough = async () => {
       check(after.room === ROOMS[i + 1][0] && after.lit === 0 && !after.freed, `the door leads to ${ROOMS[i + 1][1]}, dark and unsolved`);
     } else {
       check(await page.isVisible("#end"), "the end card shows after the last room");
+      // Share your result: a laptop gets a 1200x630 picture of the freed ghosts and the score
+      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 10000 }), page.click("#share")]);
+      const png = await dl.createReadStream().then((st) => new Promise((ok) => { const parts = []; st.on("data", (d) => parts.push(d)); st.on("end", () => ok(Buffer.concat(parts))); }));
+      const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+      check(dl.suggestedFilename() === "euphoria-haunted-house.png" && w === 1200 && h === 630, `Share your result saves a ${w}x${h} picture of the freed house`);
     }
   }
   await page.evaluate(() => localStorage.setItem("euphoria-haunted-v2", JSON.stringify({ room: 1, found: ["crate"], freed: false })));
