@@ -344,7 +344,7 @@ muteBtn.addEventListener("click", () => {
   ui.focusGame();
 });
 // the mansion map (M or the HUD's Map button) pauses the room while it is open
-wireMap(ROOMS, ui, input, () => phase === "explore" && !ui.busy, () => ({ index: roomIndex, lit, freed }));
+wireMap(ROOMS, ui, input, () => phase === "explore" && !ui.busy, () => ({ index: roomIndex, lit, freed }), (o) => (o ? sound.open() : sound.blip()));
 document.getElementById("restart")!.addEventListener("click", () => {
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SCORE_KEY); } catch { /* nothing to clear */ }
   location.reload();

@@ -228,21 +228,24 @@ export const wireMap = (
   input: Input,
   canOpen: () => boolean,
   progress: () => { index: number; lit: number; freed: boolean },
+  onToggle?: (open: boolean) => void,
 ) => {
   const map = new MapOverlay(rooms, ui, input);
   const btn = document.getElementById("map-btn")!;
   btn.insertAdjacentHTML("afterbegin", `<span class="map-btn-icon" aria-hidden="true">${spriteToSvgMarkup(mapIcon, ART)}</span>`);
   const toggle = () => {
-    if (map.open) return map.hide();
+    if (map.open) { map.hide(); onToggle?.(false); return; }
     if (!canOpen()) return;
     const p = progress();
     map.show(mapState(rooms, p.index, p.lit, p.freed));
+    onToggle?.(true);
   };
   btn.addEventListener("click", toggle);
+  document.getElementById("map-close")!.addEventListener("click", () => onToggle?.(false));
   addEventListener("keydown", (e) => {
     if (e.code === "KeyM" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) { toggle(); e.preventDefault(); return; }
     if (!map.open) return;
-    if (e.code === "Escape") { map.hide(); e.preventDefault(); }
+    if (e.code === "Escape") { map.hide(); onToggle?.(false); e.preventDefault(); }
     // Close is the map's only control, so Tab stays on it
     else if (e.code === "Tab") { document.getElementById("map-close")!.focus({ preventScroll: true }); e.preventDefault(); }
   });
