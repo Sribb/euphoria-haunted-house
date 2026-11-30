@@ -31,7 +31,7 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 | --- | --- | --- |
 | Potential Impact | Real problem, real audience, would someone use it? | Strong: teens who find investing scary, backed by a real app. |
 | Technological Implementation | How thoroughly and skilfully was Kiro used? | Good and honest: steering, 4 hooks, a reviewed requirements-first spec with 19 properties that found real bugs, a Quick Spec for the map. Weaker than a team that lived in Kiro from day one, because the game came first. The December 1 run below adds MCP. |
-| Design | Complete, coherent, polished product? | Strong: five full rooms, gilt and bone UI, fifteen dressed cutscenes with ghost cameos, encounter reactions, a clue arrow on phones, the mansion map, an end card with a recap, score and a share picture. Covered by 26 property tests and 46 browser checks. |
+| Design | Complete, coherent, polished product? | Strong: five full rooms, gilt and bone UI, fifteen dressed cutscenes with ghost cameos, encounter reactions, a clue arrow on phones, the mansion map, an end card with a recap, score and a share picture. Covered by 29 property tests and 48 browser checks. |
 | Innovation | Novel concept, unusual tech or resources? | Strong: 3D-as-pixel-art renderer, lessons as ghost stories. |
 | Presentation | Does the video show it working end to end and tell the story? | The 2:35 cut is made from real gameplay. Upload it. Your own voice on it would make it stronger. |
 
