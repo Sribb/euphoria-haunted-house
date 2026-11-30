@@ -15,6 +15,8 @@ A haunted 3D pixel-art house you explore with a lantern. Every room is a real in
 3. **Face the ghost.** With all three candles lit, the ghost will face you. Answer its questions. Every right answer knocks it back and drains its unrest. A wrong answer makes it lunge at you and the room dims, and the ghost explains why before asking again.
 4. **Set it free.** The ghost thanks you and rises away, warm light fills the room, and the door to the next room unseals.
 
+Press **M** (or tap the map icon) any time for the mansion map: freed rooms glow with their ghost at peace, your room is marked, and rooms ahead stay dark. Finish the house and the end card shows what each ghost taught you and your first-try score, and **Share your result** makes it a picture to post.
+
 | Exploring the Foyer | A clue's movie |
 | --- | --- |
 | ![The Foyer, lit by a lantern and jack-o'-lanterns](docs/media/foyer.png) | ![A Halloween pixel movie of the lesson](docs/media/cutscene.png) |

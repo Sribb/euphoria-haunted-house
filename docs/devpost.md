@@ -25,7 +25,7 @@ Costume Contest
 
 - GitHub: https://github.com/Sribb/euphoria-haunted-house
 - Working app: https://euphoria-haunted-house.vercel.app (no login needed)
-- Demo video: **FILL IN** the public YouTube link (under 3 minutes; script in `docs/demo-video-script.md`)
+- Demo video: **FILL IN** the public YouTube link. The 2:35 cut is ready at `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4`; upload steps are in `docs/demo-video-script.md`.
 
 ## About the project
 
@@ -41,6 +41,8 @@ Euphoria Haunted House is a 3D pixel-art game that runs in the browser, on deskt
 - Three glowing wisps mark things the ghost left behind: a drawer, two portraits, a grandfather clock. Looking at one plays a short fullscreen pixel movie of the lesson, then lights one of the room's three candles.
 - With all three candles lit, the ghost faces you. It asks real questions from the lesson. Each right answer drains its unrest. A wrong answer makes the room flicker, the ghost explains the mistake, and the question comes back.
 - When the ghost is freed, warm light fills the room, the door unseals, and you walk into the next room.
+- Press M, or tap the map icon, for the mansion map: a cutaway of the house where freed rooms glow candle gold with their ghost at peace, your room is marked, and rooms still ahead are dark and nameless. One line always says what to do next.
+- Finish the house and the end card shows what each ghost taught you and your first-try score. "Share your result" turns it into a picture of the five freed ghosts with the score and the link, ready for the phone's share sheet.
 
 All five rooms are playable today. The Foyer teaches what investing is, with the Miser, who hid every dollar in a drawer and watched it buy less each year. The Cellar teaches risk and reward, with the Gambler, who bet everything on one stock. The Clock Tower teaches compound interest, with the Clockmaker, who always meant to start tomorrow. The Portrait Gallery teaches stocks versus bonds, with the Duchess, who never learned who gets paid first. The Kitchen teaches diversification, with the Cook, who carried every egg he owned in one basket.
 
@@ -54,7 +56,7 @@ The spooky design is not decoration. Light is the progress bar. The ghost's mood
 - **Sound with no files.** The drone, wind, footsteps and the music-box score are all synthesised live with the Web Audio API.
 - **Rooms as data.** A room is a 3D build plus a script, so adding a lesson means adding one room.
 
-- **Kiro for the parts that needed rigour.** Kiro wrote the agent hooks, a property-based test suite from a reviewed spec, and the mansion map from a Quick Spec. See "How Kiro was used" below.
+- **Kiro for the parts that needed rigour.** Kiro wrote the agent hooks, a property-based test suite from a reviewed spec, and the mansion map's spec and state logic from a Quick Spec. See "How Kiro was used" below.
 
 ### Challenges we ran into
 
@@ -78,7 +80,7 @@ Fear is a good teacher when it has a shape. A ghost who lost his savings to infl
 ### What's next for Euphoria Haunted House
 
 - More rooms, for the next unit of Euphoria's lessons.
-- A mansion map that shows which rooms are at peace.
+- A teacher mode, so a class can play the house together and see which questions trip people up.
 - Bringing the best of it back into Euphoria as a seasonal lesson mode.
 
 ## Built with
@@ -108,7 +110,7 @@ Kiro then pulled four small pure functions out of the game (save parsing, moveme
 - The save loader trusted whatever was in local storage. A save with the room stored as text, `"1"`, loaded the Cellar, and the next-room math then gave `"11"`, so the game would have jumped to the end card with three rooms unplayed. A save with `"freed": "yes"` opened the door without a single question. Kiro replaced the check with a strict parser.
 - Review caught one mistake of Kiro's own: when it moved the movement code, the player no longer stopped at walls (the walk animation kept playing). Kiro fixed it and added a property that would have caught it.
 
-**Spec-driven development: the mansion map.** **PENDING: fill in after the Quick Spec run.**
+**Spec-driven development: the mansion map.** For the visible feature we tried Kiro's Quick Spec, which writes requirements, design and tasks in one pass. We answered its questions up front in the prompt, then reviewed the three documents before any code: the next-step line would have read "in the The Foyer", the property tests were marked optional, and one browser check contradicted itself. Kiro then wrote `mapState()`, the pure function that turns the save into each room's state, and 7 fast-check properties for it (rooms before yours are freed, rooms after are locked, exactly one room is yours, the next step names the right room). Those are in the game as Kiro wrote them. Kiro's free credits ran out at the end of that build, and its overlay only drew a static picture, so Claude Code finished the drawing, the input handling and the browser checks in review. The `tasks.md` file lists exactly which task each of us did.
 
 **What we learned about Kiro.** The review gates were the most useful part. Reading `requirements.md` before any code existed is where we added the two cases that later found real bugs: "a save can be any JSON value" and "a swap can be any string". Property tests are only worth something when they run the shipped code, not a copy of it. And hooks need the right trigger: file-save hooks miss edits made through the shell, so a check at the end of each turn is the safety net.
 
