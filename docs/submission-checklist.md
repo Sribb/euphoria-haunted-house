@@ -20,6 +20,7 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 ## Rules to keep in mind
 
 - **New projects only.** The project must be built during the submission period (October 30 to December 4, 2026). This repo started on November 27, 2026. It reuses older Euphoria code and content, and the README says exactly what. Check the Official Rules on pre-existing code, and ask in the Kiro Discord (#kiroween-hackathon) if it is unclear.
+  Ready to paste in the Kiro Discord, #kiroween-hackathon: *"Hi! Our entry is a new game built during the submission period, but it reuses lesson content and a pixel-art engine from our existing app, Euphoria, and the README lists exactly what was reused. Is that allowed under the new-projects rule, as long as it is disclosed?"*
 - **No third-party trademarks or copyrighted music in the video.** The game's sound is synthesised, so the game audio is safe. Euphoria's own name and brand are yours to use.
 - **Teams** can have up to three members. Everyone must be above the age of majority where they live, and some countries are excluded. Check the rules for your case.
 - **One prize type.** A project can win one Overall or one Category prize, plus any number of bonus prizes.

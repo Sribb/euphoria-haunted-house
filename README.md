@@ -22,6 +22,8 @@ Press **M** (or tap the map icon) any time for the mansion map: freed rooms glow
 | ![The Foyer, lit by a lantern and jack-o'-lanterns](docs/media/foyer.png) | ![A Halloween pixel movie of the lesson](docs/media/cutscene.png) |
 | **Facing the Miser** | **The Cellar** |
 | ![The encounter with the Miser](docs/media/encounter.png) | ![The Cellar, with its furnace and barrels](docs/media/cellar.png) |
+| **The mansion map** | **The end card** |
+| ![The mansion map: three rooms freed and lit, the Gallery marked, the Kitchen dark](docs/media/map.png) | ![The end card: the house at peace, 14 of 15 right on the first try](docs/media/end.png) |
 
 ## The rooms
 
