@@ -32,6 +32,26 @@ const text = (g: CanvasRenderingContext2D, s: string, x: number, y: number, font
   g.fillText(s, x, y);
 };
 
+/** A shared link carries the sharer's score as ?beat=RIGHT-OF, so the friend who opens it is challenged. */
+export const challengeLink = (card: ShareCard) => `${SITE}/?beat=${card.right}-${card.of}`;
+
+/** Reads ?beat= from the address. Anything that is not a plausible score is ignored. */
+export const readChallenge = (search: string): { right: number; of: number } | null => {
+  const m = /^(\d{1,2})-(\d{1,2})$/.exec(new URLSearchParams(search).get("beat") ?? "");
+  if (!m) return null;
+  const right = Number(m[1]), of = Number(m[2]);
+  return of >= 1 && of <= 30 && right <= of ? { right, of } : null;
+};
+
+/** On the title card: "A friend got 14 of 15 right on the first try. Can you beat it?" */
+export const showChallenge = () => {
+  const c = readChallenge(location.search);
+  const el = document.getElementById("challenge");
+  if (!c || !el) return;
+  el.textContent = `A friend got ${c.right} of ${c.of} right on the first try. Can you beat it?`;
+  el.hidden = false;
+};
+
 /** The score line, worded the same way as on the end card. */
 export const scoreLine = (card: ShareCard) => `${card.right} of ${card.of} right on the first try`;
 
@@ -82,12 +102,13 @@ export const shareResult = async (card: ShareCard): Promise<string> => {
   const blob = await drawShareCard(card);
   const file = new File([blob], "euphoria-haunted-house.png", { type: "image/png" });
   const line = card.whole
-    ? `I freed every ghost in Euphoria Haunted House, ${scoreLine(card)}. Can you?`
-    : `I freed ${card.ghosts.length} ghosts in Euphoria Haunted House, ${scoreLine(card)}. Can you?`;
+    ? `I freed every ghost in Euphoria Haunted House, ${scoreLine(card)}. Can you beat it?`
+    : `I freed ${card.ghosts.length} ghosts in Euphoria Haunted House, ${scoreLine(card)}. Can you beat it?`;
+  const link = card.of > 0 ? challengeLink(card) : SITE;
   // phones get their share sheet; a laptop gets the file, which is what people expect there
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], text: line, url: SITE });
+      await navigator.share({ files: [file], text: line, url: link });
       return "Shared.";
     } catch (e) {
       if ((e as Error).name === "AbortError") return "";
@@ -99,7 +120,7 @@ export const shareResult = async (card: ShareCard): Promise<string> => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   try {
-    await navigator.clipboard.writeText(`${line} ${SITE}`);
+    await navigator.clipboard.writeText(`${line} ${link}`);
     return "Image saved, and a line with the link is copied.";
   } catch {
     return "Image saved.";

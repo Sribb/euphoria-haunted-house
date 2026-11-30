@@ -1,6 +1,6 @@
 import { candleLit, candleUnlit } from "../art/candle";
 import { spriteToSvgMarkup } from "../lib/pixel/svg";
-import { shareResult } from "./share";
+import { shareResult, showChallenge } from "./share";
 import type { PixelSprite } from "../lib/pixel/types";
 import type { Page, Question } from "../game/room";
 
@@ -48,6 +48,8 @@ export class UI {
       const onControl = e.target instanceof Element && e.target.closest(".card button, .card a, #mute, #map-btn, #map button");
       if (onControl && (e.code === "Space" || e.code === "Enter")) e.stopPropagation();
     });
+    // a link from a friend's share carries their score: show it as a dare on the title card
+    showChallenge();
     const panel = this.battleEl.querySelector(".panel") as HTMLElement;
     panel.addEventListener("scroll", this.cue, { passive: true });
     addEventListener("resize", this.cue);

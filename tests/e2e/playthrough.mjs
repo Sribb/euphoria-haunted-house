@@ -329,8 +329,22 @@ const mansionMap = async () => {
   await m.c.close();
 };
 
+/** A friend's shared link (?beat=14-15) shows their score as a dare on the title card; a bad one shows nothing. */
+const challenge = async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto(`${base}?beat=14-15`, { waitUntil: "load" });
+  await page.waitForSelector("#start:not([disabled])", { timeout: 15000 });
+  const text = await page.isVisible("#challenge") ? await page.textContent("#challenge") : "";
+  check(text === "A friend got 14 of 15 right on the first try. Can you beat it?", `a shared link shows the friend's score on the title card (${text})`);
+  await page.goto(`${base}?beat=99-2`, { waitUntil: "load" });
+  await page.waitForSelector("#start:not([disabled])", { timeout: 15000 });
+  check(await page.isHidden("#challenge"), "a link with an impossible score shows nothing");
+  await page.close();
+};
+
 try {
   await playthrough();
+  await challenge();
   await mansionMap();
   await rotateMidQuestion();
   await scrollCue();
