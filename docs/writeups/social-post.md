@@ -9,7 +9,7 @@ The Kiro lines are marked **YOUR CALL**: they have to be your opinion. Each has 
 ```
 #KiroweenHackathon26 We turned our investing lessons into a haunted house.
 
-Every room is a lesson. Every ghost got money wrong. Learn what they never did and they're free.
+Every room is a lesson. Every ghost is a boss fight, and every attack is a real question about money.
 
 My favourite thing about Kiro: [YOUR CALL. True option: the pause between requirements and code.]
 It changed how I build because: [YOUR CALL. True option: writing "a save can be any JSON value" in the spec led a property test to a bug that would have ended the game two rooms early.]
@@ -26,7 +26,7 @@ Attach the 35-second vertical clip (1080x1920, captions burned in, starts with t
 
 We run Euphoria, an app that teaches teenagers to invest. The thing we hear most is that investing is scary. So for Kiroween we built a haunted house.
 
-You explore a dark 3D pixel-art mansion with a lantern. Every room is one real lesson, and every ghost is someone who got money wrong. The Miser hid every dollar in a drawer. The Gambler bet it all on one stock. Find their memories, answer their questions, and they are finally free.
+You explore a dark 3D pixel-art mansion with a lantern. Every room is one real lesson, and every ghost is someone who got money wrong. The Miser hid every dollar in a drawer. The Gambler bet it all on one stock. Solve their clues, beat them in a boss battle where every attack is a real question, and they are finally free.
 
 My favourite thing about Kiro: [YOUR CALL. True option: the pause between requirements and code, because that is where both of our real bugs were found.]
 

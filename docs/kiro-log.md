@@ -1,6 +1,6 @@
 # Kiro log
 
-Every Kiro run on this project, in order. Kiro CLI 3.7.0 ran headless (`kiro-cli chat --v3 --no-interactive`), signed in on the Free tier. Claude Code wrote each prompt below, read what Kiro produced, and wrote the review notes. Credits are Kiro's own usage figures from its session files; the Free tier has 50 a month, and these runs used about 48.
+Every Kiro run on this project, in order. Kiro CLI 3.7.0 ran headless (`kiro-cli chat --v3 --no-interactive`), signed in on the Free tier. Claude Code wrote each prompt below, read what Kiro produced, and wrote the review notes. Credits are Kiro's own usage figures from its session files; the Free tier has 50 a month. Runs 1 to 10 (November) used about 48; run 11 used 5.4 of December's renewed credits.
 
 | # | Run | Mode and model | Credits | What Kiro produced | What review changed |
 | --- | --- | --- | --- | --- | --- |
@@ -14,8 +14,9 @@ Every Kiro run on this project, in order. Kiro CLI 3.7.0 ran headless (`kiro-cli
 | 8 | Finish, plus a Stop hook | Spec mode, Claude Haiku 4.5 | (same session) | Code style, the Findings entry, and a fourth hook that runs every check when Kiro stops. | Code review: the hook file was not in the v1 format and its loop guard would have switched itself off after two turns, both fixed; Kiro reported ticking task 1, but its sed had silently failed. |
 | 9 | mansion-map: Quick Spec | Spec mode (Quick Spec), auto, fresh session | 7.4 | requirements.md, design.md and tasks.md in one pass. | Review: room names would read "in the The Foyer"; the property tests were marked optional; one browser check contradicted itself; E had to do nothing under the map; no "ask the user" step in a headless run. |
 | 10 | mansion-map: build | Spec mode, Claude Haiku 4.5, fresh session | 9.5 | mapState() and 7 fast-check properties (kept as written), and an overlay that drew only a static sprite. | Kiro's free credits ran out here, so Claude Code finished the drawing, the input handling (E still reached the room) and real browser checks. tasks.md lists who did each task. |
+| 11 | boss-battle: Quick Spec and build | Spec mode (Quick Spec), auto, fresh session, December 2 | 5.4 | requirements.md, design.md and tasks.md, then src/game/battle.ts (health for the ghost and the lantern, the relight, firstTry, input checks) on the existing QuestionQueue, and 12 property tests. It caught and fixed a wrong guard in its own Property 6. | None to the code: kept as written. Run in its own git worktree while Claude Code built the battle screen against the interface fixed in the prompt; review notes are in its tasks.md. |
 
-The work is in these commits: `b767241` (hooks), `89f8668` and `a5091b9` (property tests), `d6328c5` (mansion map). Each commit message says what was changed in review.
+The work is in these commits: `b767241` (hooks), `89f8668` and `a5091b9` (property tests), `d6328c5` (mansion map), `42f92e9` (boss battle). Each commit message says what was changed in review.
 
 ## What we learned
 
@@ -200,6 +201,61 @@ Rules while you work:
 - Do not run git commands.
 
 When everything is done, run npm test and npm run build, and end with a five-line report: what you built, the test results, and anything left unsure.
+```
+
+</details>
+
+<details><summary>Run 11: boss-battle: Quick Spec and build</summary>
+
+```text
+Start a new Quick Spec named boss-battle (files in .kiro/specs/boss-battle/). Generate requirements.md, design.md and tasks.md in one pass, then implement every task in tasks.md in order, marking each [x] as you finish it. This is a headless run, so do not stop to ask me anything. Here are my answers to the clarifying questions you would ask:
+
+What it is: the ghost encounter becomes a turn-based boss battle, like a classic handheld monster-battle game (no names, characters or art from any real game). The ghost and the player each have an HP bar. Each turn the ghost attacks with a question from the lesson, and the player's answer options are the moves. Today the encounter is a QuestionQueue (src/game/encounter.ts) plus loose counters in src/main.ts. This spec is only the battle RULES, as a pure module with no DOM, no three.js and no sound. Another developer is building the battle screen at the same time against the interface below, so keep the interface exactly as written.
+
+The interface (src/game/battle.ts):
+
+  import type { Question } from "./room";
+  export const PLAYER_MAX_HP = 3;
+  export type Turn = {
+    question: Question;   // the question this answer was for
+    chosen: number;       // the option index the player chose
+    correct: boolean;
+    firstTry: boolean;    // true only the first time this question is asked in this battle
+    ghostHp: number;      // after this turn
+    playerHp: number;     // after this turn, after any revive
+    revived: boolean;     // a wrong answer took the player to 0 and the lantern was relit to full
+    over: boolean;        // the ghost has 0 HP: the battle is won
+  };
+  export class Battle {
+    constructor(questions: Question[], playerMaxHp?: number);  // defaults to PLAYER_MAX_HP
+    readonly ghostMax: number;   // one HP per question
+    readonly playerMax: number;
+    get ghostHp(): number;
+    get playerHp(): number;
+    over(): boolean;
+    current(): Question;         // the question being asked now
+    answer(chosen: number): Turn;
+  }
+
+The rules:
+1. The ghost has one HP per question. A right answer removes that question and takes 1 HP from the ghost. The player's HP does not change.
+2. A wrong answer takes 1 HP from the player and the question goes to the back, using the existing QuestionQueue (reuse it, do not copy its logic). So a missed question never comes straight back while another one is left (on a true-or-false question that would hand over the answer).
+3. Nobody loses for good: wrong answers teach, they never just punish (.kiro/steering/product.md). If a wrong answer takes the player to 0 HP, the lantern is relit: playerHp goes back to playerMax and revived is true on that Turn.
+4. The battle is over exactly when the ghost has 0 HP. current() and answer() after that throw an Error.
+5. Validate at the boundary: the constructor throws on an empty question list or a playerMaxHp that is not a whole number of at least 1. answer() throws a RangeError for a chosen index that is not a whole number inside the current question's options, and changes nothing when it throws.
+
+Property tests (fast-check, in tests/unit/battle.test.ts, matching the style of tests/unit/encounter.test.ts and the existing property-tests spec):
+- The battle always ends. For any 1 to 6 questions and any answer strategy that answers each question right within at most 4 tries, it ends after exactly (questions + wrong answers) turns.
+- ghostHp always equals the number of questions not yet answered right, stays between 0 and ghostMax, drops by exactly 1 on a right answer and never changes on a wrong one.
+- playerHp is always between 1 and playerMax after any turn. A wrong answer lowers it by 1, or revives it to playerMax when it would reach 0. A right answer never changes it.
+- over() is true exactly when ghostHp is 0, and current() and answer() throw after that.
+- firstTry is true exactly once per question: the first time it is asked.
+- With 2 or more questions left, a wrong answer never brings the same question back on the next turn.
+- An invalid chosen index throws a RangeError and leaves ghostHp, playerHp and current() unchanged.
+
+Files you may create or edit: .kiro/specs/boss-battle/*, src/game/battle.ts and tests/unit/battle.test.ts. Nothing else. Do not edit src/main.ts, src/ui/*, src/game/encounter.ts or any other file, even if a hook reports a problem there: another developer is changing those files right now. If a check fails outside your three files, say so in your report and stop.
+
+Keep the spec compact, because credits are limited: requirements with numbered EARS acceptance criteria, a design that names the file, the class and the data shapes, and at most 5 tasks in order, the last one running npm run typecheck and npm run test:unit. Edit files only with your file write and edit tools, never with shell commands, so the hooks in .kiro/hooks/ see every change. Do not run git commands. End with a five-line report: what you built, the test results, and anything you were unsure about.
 ```
 
 </details>

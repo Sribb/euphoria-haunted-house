@@ -6,14 +6,14 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 
 ## Must have, or the entry does not count
 
-- [x] **The project uses Kiro.** Kiro CLI 3.7.0 (signed in with Google, Free tier) built the hooks, the `property-tests` spec and the `mansion-map` spec, driven headless by Claude Code. Each piece is its own commit. The free credits for November are used up; they reset on December 1 (see "After December 1" below).
+- [x] **The project uses Kiro.** Kiro CLI 3.7.0 (signed in with Google, Free tier) built the hooks, the `property-tests` spec, the `mansion-map` spec and (on December 2) the `boss-battle` spec, driven headless by Claude Code. Each piece is its own commit.
 - [x] **Public GitHub repo** (not GitLab or Bitbucket): https://github.com/Sribb/euphoria-haunted-house
 - [x] **Open source license file, visible in the repo's About section.** MIT, detected by GitHub.
-- [x] **`/.kiro` directory at the repo root, not in `.gitignore`.** Steering, 4 hooks and 2 specs are committed.
+- [x] **`/.kiro` directory at the repo root, not in `.gitignore`.** Steering, 4 hooks and 3 specs are committed.
 - [x] **All source, assets and instructions needed to run it.** `npm install`, then `npm run dev`.
 - [x] **URL to the working app.** https://euphoria-haunted-house.vercel.app, no login needed.
 - [ ] **Text description** of features and functionality. Ready to paste from `docs/devpost.md`.
-- [ ] **Demo video.** The 2:35 cut is made: `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4`. You only need to upload it to YouTube as Public; title and description are in `docs/demo-video-script.md`, plus an optional voiceover.
+- [ ] **Demo video.** The new 2:25 cut is made: `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4` (it opens on the 3D house and shows the clue games and a boss battle; the old cut is kept as `-v1.mp4`). You only need to upload it to YouTube as Public; title and description are in `docs/demo-video-script.md`, plus an optional voiceover.
 - [ ] **Write-up on how Kiro was used.** Written from what actually happened, in `docs/devpost.md`. Read it once and make the wording yours.
 - [ ] **Category selected:** Costume Contest.
 
@@ -30,10 +30,10 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 | Criterion | What judges ask | Where we stand |
 | --- | --- | --- |
 | Potential Impact | Real problem, real audience, would someone use it? | Strong: teens who find investing scary, backed by a real app. |
-| Technological Implementation | How thoroughly and skilfully was Kiro used? | Good and honest: steering, 4 hooks, a reviewed requirements-first spec with 19 properties that found real bugs, a Quick Spec for the map. Weaker than a team that lived in Kiro from day one, because the game came first. The December 1 run below adds MCP. |
-| Design | Complete, coherent, polished product? | Strong: five full rooms, gilt and bone UI, fifteen dressed cutscenes with ghost cameos, encounter reactions, a clue arrow on phones, the mansion map, an end card with a recap, score and a share picture. Covered by 29 property tests and 48 browser checks. |
+| Technological Implementation | How thoroughly and skilfully was Kiro used? | Good and honest: steering, 4 hooks, a reviewed requirements-first spec with 19 properties that found real bugs, a Quick Spec for the map, and a Quick Spec for the boss battle's rules. Weaker than a team that lived in Kiro from day one, because the game came first. |
+| Design | Complete, coherent, polished product? | Strong: five full rooms, a 3D title screen of the house, gilt and bone UI, clue games, boss battles with health bars, dressed cutscenes with ghost cameos, a clue arrow on phones, the mansion map, an end card with a recap, score and a share picture. Covered by 55 unit and property tests and 60 browser checks. |
 | Innovation | Novel concept, unusual tech or resources? | Strong: 3D-as-pixel-art renderer, lessons as ghost stories. |
-| Presentation | Does the video show it working end to end and tell the story? | The 2:35 cut is made from real gameplay. Upload it. Your own voice on it would make it stronger. |
+| Presentation | Does the video show it working end to end and tell the story? | The 2:25 cut opens on an in-engine cinematic of the house, then real gameplay: clue games, a boss battle, every room, the end card and a phone. Upload it. Your own voice on it would make it stronger. |
 
 ## Bonus prizes
 
@@ -44,15 +44,15 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 - [x] **Best Demo.** Every eligible entry is considered.
 - Ghost of Kiroween Past and Best Kiro Crew App apply only if you registered for Kiroween 2025, or built a Kiro Crew app.
 
-## After December 1: one more Kiro run (optional, about 20 credits)
+## Optional: a Kiro MCP playtest (about 20 credits)
 
-Kiro's free credits renew on December 1. One more run would add MCP to the story. Run these from the repo, or ask Claude Code to drive them as before.
+Kiro's credits renewed on December 1; the boss-battle spec used 5.4 of them. One more run would add MCP to the story. Claude Code's safety check would not hand Kiro full tool trust (`--trust-all-tools`) on its own, so run this yourself if you want it, from the repo:
 
 1. **MCP playtest.** `kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "Add the Playwright MCP server to .kiro/settings/mcp.json (npx -y @playwright/mcp@0.0.85 --browser chrome --headless --isolated). Start npm run dev in the background, open http://localhost:5173 and play the Foyer as a first-time player: read the title and intro, find one clue, watch its movie, and open the map with M. Report in docs/kiro-playtest.md anything confusing, slow or broken, with what you saw. Do not change any code."`
 2. **Fix what it finds with a Bugfix Spec**, in spec mode, if the playtest found something real. Commit each step.
 3. **Write it up** in the MCP line of "How Kiro was used" in `docs/devpost.md`, the same day.
 
-Credits used so far: about 48 of 50 (hooks 2.3, the property-tests spec 28.9, the mansion-map spec 16.8). Resuming a long Kiro session costs much more than starting a fresh one, so start fresh.
+Credits: November used about 48 of 50 (hooks 2.3, the property-tests spec 28.9, the mansion-map spec 16.8). December so far: 5.4 (the boss-battle spec). Resuming a long Kiro session costs much more than starting a fresh one, so start fresh.
 
 ## The last day
 

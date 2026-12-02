@@ -23,7 +23,7 @@ You walk through a dark mansion with a lantern. Each room holds one real lesson 
 
 The first ghost is the Miser. He kept every dollar in a drawer and thought that was safe. In his room you find the drawer, and it plays a short pixel movie: a hundred-dollar bill goes in, a year passes, and the same bill buys nine movie tickets instead of ten. That is inflation, and now it has a face.
 
-When you have found all three of his memories, the Miser asks you questions. If you get one wrong, the room flickers and he explains. If you get them right, he is finally free, the room fills with warm light, and the door opens.
+His other two clues are quick games made from the same lesson: statements fall toward a True cauldron and a False cauldron and you throw each one before it lands, or you put the lesson's items in order. When all three candles are lit, the Miser fights back in a turn-based boss battle. Each attack is a real question from the lesson. If you get one wrong, it hits your lantern, the room flickers and he explains. If you get them right, his health drains, he is finally free, the room fills with warm light, and the door opens.
 
 The second ghost is the Gambler, who put everything on one stock. His cellar teaches risk and reward.
 
@@ -32,7 +32,7 @@ The second ghost is the Gambler, who put everything on one stock. His cellar tea
 The Costume Contest asks for spooky design that improves the app, and that changed how we designed everything.
 
 - Each room starts dark, and each thing you learn lights a candle. The light is the progress bar.
-- The ghost's mood is the feedback: restless, then calm, then glowing.
+- The ghost's mood is the feedback: restless, then calm, then glowing, with a health bar that drains as you learn.
 - A wrong answer makes the room flicker, and the explanation arrives right then, when you care most.
 
 ### A 3D room that looks hand-drawn

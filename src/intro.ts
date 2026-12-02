@@ -7,7 +7,7 @@ import { createPipeline } from "./game/pipeline";
 /**
  * The trailer's opening shot, rendered in the game's own engine (tools/intro.html, a dev tool; it is not part
  * of the shipped game). A slow orbit of the house under the moon, lightning, the five room windows lighting
- * one by one, a push in to the front door as it opens, then the title. ?t=seconds freezes one moment;
+ * one by one, a push in to the front door as it opens, then the title. ?outro is the closing shot instead. ?t=seconds freezes one moment;
  * otherwise it plays once from window.__intro.play(), so a recorder can start it on cue.
  */
 const canvas = document.getElementById("view") as HTMLCanvasElement;
@@ -46,8 +46,20 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const T = { orbitEnd: 5, bolt: 5, firstWindow: 5.7, windowGap: 0.55, pushIn: 8.7, door: 9.9, doorOpen: 11.1, black: 11.6, title: 12.2, end: 16 };
 const ROOM_NAMES = ["The Foyer", "The Cellar", "The Clock Tower", "The Portrait Gallery", "The Kitchen"];
 
+const OUTRO = new URLSearchParams(location.search).has("outro");
+
+/** The closing shot (?outro): every window lit, the door ajar, a slow drift around the house. */
+const outro = (t: number) => {
+  frameExterior(pipeline.camera, mix(-0.55, 0.05, ease(t / 12)), 0.28, 0.72, new THREE.Vector3(0, 4.6, 0));
+  house.setLit(5);
+  house.openDoor(0.35);
+  $("fade").style.opacity = String(t < 0.8 ? 1 - t / 0.8 : 0);
+  return 5;
+};
+
 /** Poses the whole shot at time `t` (seconds). Sounds fire separately, once, as their moments pass. */
 const pose = (t: number) => {
+  if (OUTRO) return outro(t);
   const orbit = span(t, 0, T.orbitEnd);
   const push = span(t, T.pushIn, T.black);
   const yaw = mix(mix(-0.78, -0.32, orbit), 0, push);
@@ -90,7 +102,7 @@ const frame = (now: number) => {
   last = now;
   if (playing) clock += dt;
   const t = Number.isFinite(freezeAt) ? freezeAt : clock;
-  while (playing && fired < cues.length && cues[fired][0] <= t) cues[fired++][1]();
+  while (playing && !OUTRO && fired < cues.length && cues[fired][0] <= t) cues[fired++][1]();
   pose(t);
   house.update(dt, t, pipeline.camera, false);
   pipeline.render(house.scene);
