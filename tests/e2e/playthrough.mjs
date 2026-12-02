@@ -4,7 +4,7 @@
 //   3. on a phone-sized touch screen, taps quickly through a ghost's intro and expects no answer
 //      to be chosen by a stray tap.
 // It uses the dev-only hooks on `window.__game` (light the candles, teleport, read the answer key),
-// so it skips the clue movies. Needs Google Chrome installed. Run: npm run test:e2e
+// so it skips the clue movies; the clue games and the boss battle have checks of their own. Needs Google Chrome installed. Run: npm run test:e2e
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
@@ -184,6 +184,117 @@ const lunge = async (reduce) => {
   await ctx.close();
 };
 
+/** Clue games: the order game and the sort game each light a candle, and a wrong move costs only a slip. */
+const clueGames = async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await start(page);
+  const kinds = await page.evaluate(() => window.__game.clueKinds());
+  check(JSON.stringify(kinds) === JSON.stringify([["drawer", "movie"], ["portraits", "order"], ["clock", "sort"]]), "the Foyer's clues are a movie, an order game and a sort game");
+  const open = async (id) => {
+    const at = await page.evaluate((i) => window.__game.clueAt(i), id);
+    await page.evaluate(([x, z]) => window.__game.teleport(x, z + 0.3), [at[0], at[2]]);
+    await page.waitForTimeout(400);
+    await page.keyboard.press("KeyE");
+    await page.waitForSelector("#game:not([hidden]) .go:not([hidden])", { timeout: 5000 });
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Enter");
+  };
+  const close = async () => {
+    await page.waitForSelector("#game .go:not([hidden])", { timeout: 8000 });
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+  };
+  // order: a wrong pick shakes and stays in the pile; picked in order, every slot fills
+  await open("portraits");
+  await page.waitForSelector("#game .pile button");
+  await page.waitForTimeout(350);
+  const items = await page.$$eval("#game .pile button", (bs) => bs.map((b) => Number(b.dataset.item)));
+  await page.keyboard.press(String(items.findIndex((it) => it !== 0) + 1));
+  await page.waitForTimeout(200);
+  check((await page.$$("#game .pile button:not([hidden])")).length === items.length, "a wrong pick in the order game stays in the pile");
+  for (let it = 0; it < items.length; it++) {
+    await page.keyboard.press(String(items.indexOf(it) + 1));
+    await page.waitForTimeout(150);
+  }
+  await page.waitForSelector("#game .go:not([hidden])");
+  const filled = await page.$$eval("#game .slots li.filled", (l) => l.length);
+  check(filled === items.length && /1 slip/.test(await page.textContent("#game .said")), `picked in order, all ${filled} slots fill and the one slip is counted`);
+  await close();
+  check((await page.evaluate(() => window.__game.state)).lit === 1 && !(await page.isVisible("#game")), "the order game closes and lights a candle");
+  // sort: each statement thrown into its own cauldron
+  await open("clock");
+  for (const b of await page.evaluate(() => window.__game.gameKey("clock"))) {
+    await page.waitForTimeout(500);
+    await page.keyboard.press(b === 0 ? "ArrowLeft" : "ArrowRight");
+    await page.waitForTimeout(1000);
+  }
+  await page.waitForSelector("#game .go:not([hidden])", { timeout: 6000 });
+  check(/All 3 sorted/.test(await page.textContent("#game .said")), "sorting every statement right says so");
+  await close();
+  check((await page.evaluate(() => window.__game.state)).lit === 2, "the sort game lights the second candle");
+  check(errors.length === 0, `no errors in the clue games ${errors.join(" | ")}`);
+  await page.close();
+};
+
+/** The boss battle: the ghost's attack called by name, both health bars, and a knocked-out lantern relit. */
+const bossBattle = async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await start(page);
+  await page.evaluate(() => { window.__game.lightAll(); window.__game.teleport(0, -3.4); });
+  await page.waitForTimeout(500);
+  await page.keyboard.press("KeyE");
+  await page.waitForSelector("#dialog:not([hidden])", { timeout: 6000 });
+  for (let i = 0; i < 6 && (await page.isVisible("#dialog")); i++) {
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(220);
+  }
+  const hp = (who) => page.getAttribute(`#battle .${who} .hp`, "aria-label");
+  const qs = await page.evaluate(() => window.__game.questions());
+  const turn = async (right) => {
+    await page.waitForSelector("#battle .options button:not([disabled])", { timeout: 5000 });
+    await page.waitForTimeout(400);
+    const shown = await page.textContent("#battle .question");
+    const correct = qs.find((x) => x.prompt === shown).correct;
+    await page.keyboard.press(String((right ? correct : (correct + 1) % 2) + 1));
+    await page.waitForTimeout(1900);
+  };
+  const next = async () => {
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(150);
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(500);
+  };
+  await page.waitForSelector("#battle .options button:not([disabled])");
+  check(/^the miser used locked drawer!$/i.test((await page.textContent("#battle .attack")).trim()) && (await hp("foe")) === "The Miser's health: 2 of 2" && (await hp("hero")) === "Your lantern: 3 of 3", "the battle names the ghost's attack and opens with both health bars full");
+  await turn(false);
+  check((await page.textContent("#battle .verdict")) === "Locked Drawer hits you!" && (await hp("hero")) === "Your lantern: 2 of 3" && (await hp("foe")) === "The Miser's health: 2 of 2", "a wrong answer hits your lantern, not the ghost");
+  await next();
+  await turn(false);
+  await next();
+  await turn(false);
+  // finish typing the explanation, so its last line (the relight) is on screen
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(250);
+  check(/Atlas relit it/.test(await page.textContent("#battle .feedback")) && (await hp("hero")) === "Your lantern: 3 of 3", "a third miss knocks the lantern out, and Atlas relights it to full");
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(500);
+  await turn(true);
+  check((await page.textContent("#battle .verdict")) === "A hit!" && (await hp("foe")) === "The Miser's health: 1 of 2", "a right answer is a hit on the ghost");
+  await next();
+  await turn(true);
+  await next();
+  for (let i = 0; i < 6 && (await page.isVisible("#dialog")); i++) {
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(250);
+  }
+  await page.waitForTimeout(600);
+  check((await page.evaluate(() => window.__game.state)).freed, "draining the ghost's health frees it");
+  await page.close();
+};
+
 /** Turning a phone sideways while a question is up must keep the whole panel on screen. */
 const rotateMidQuestion = async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
@@ -345,6 +456,8 @@ const challenge = async () => {
 try {
   await playthrough();
   await challenge();
+  await clueGames();
+  await bossBattle();
   await mansionMap();
   await rotateMidQuestion();
   await scrollCue();

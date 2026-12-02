@@ -1,0 +1,107 @@
+/*
+ * The clue games (src/ui/minigame.ts): the iron dialog frame over the dimmed room, candle pips for the
+ * score, a gilded Start and Continue. The sort game's statement is a bone slip that falls toward two
+ * cauldrons; the order game is a numbered list filled from a pile of answer-framed picks.
+ */
+#game {
+  position: absolute; inset: 0; z-index: 20; display: grid; padding: 12px; overflow: auto; outline: none;
+  background: radial-gradient(ellipse 62% 58% at 50% 44%, #1c1232 0%, #0e0819 52%, #000 100%);
+  overscroll-behavior: contain; touch-action: pan-y;
+}
+#game .arena {
+  margin: auto; width: min(780px, 100%); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: calc(3 * var(--s));
+  padding: calc(3 * var(--s)) calc(5 * var(--s)) calc(4 * var(--s)); text-align: center;
+  border: calc(11 * var(--s)) solid transparent;
+  border-image: url("../../assets/third-party/fantasy-ui-borders/haunted/frame-dialog.png") 11 fill / calc(11 * var(--s)) stretch;
+  image-rendering: pixelated; animation: open 160ms steps(4) backwards;
+}
+#game .kicker { margin: 0; font: 8px/1 "Press Start 2P", monospace; color: var(--candle); text-transform: uppercase; }
+#game h2 { margin: 0; font: 400 42px/1 "Jacquard 12", "Jersey 10", serif; color: var(--candle-light); text-shadow: 0 var(--s) 0 var(--violet-deep); }
+#game .how { margin: 0; max-width: 40ch; font-size: var(--t-small); line-height: 1.05; color: var(--ink); }
+#game .board { width: 100%; }
+#game .said { margin: 0; min-height: 1.1em; max-width: 46ch; font-size: var(--t-small); line-height: 1.05; color: var(--ink); }
+#game .said.good { color: var(--ecto); }
+#game .said.bad { color: var(--blood-light); }
+#game .pips { display: flex; gap: calc(2 * var(--s)); min-height: 32px; }
+#game .pips span.won svg { animation: candle-lit 400ms ease-out; filter: drop-shadow(0 0 4px rgba(255, 154, 60, 0.6)); }
+#game .pips span.lost svg { opacity: 0.45; }
+
+/* ---- sort: the sky the card falls through, and the two pots under it */
+#game .sky { position: relative; height: 210px; }
+#game .stmt {
+  position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; width: min(440px, 92%);
+  padding: 10px 14px 12px; font-size: var(--t-body); line-height: 1.05; color: var(--k);
+  background: var(--ink); box-shadow: 0 0 0 var(--s) var(--outline), 0 0 0 calc(2 * var(--s)) var(--candle-deep), 0 calc(3 * var(--s)) 0 calc(2 * var(--s)) var(--outline);
+}
+#game .stmt.sunk { opacity: 0.35; }
+#game .pots { display: flex; justify-content: space-between; gap: 12px; padding: 0 4%; }
+#game .pot {
+  display: grid; justify-items: center; gap: 2px; padding: 4px 8px; min-width: 120px; border: 0; background: none;
+  font-family: "Jersey 10", monospace; pointer-events: auto;
+}
+#game .pot .art svg { display: block; }
+#game .pot b { font-weight: 400; font-size: var(--t-body); line-height: 1; text-shadow: var(--text-outline); }
+#game .pot[data-bin="0"] b { color: var(--ecto); }
+#game .pot[data-bin="1"] b { color: var(--blood-light); }
+#game .pot i { font: normal 8px/1 "Press Start 2P", monospace; color: var(--muted); }
+#game .pot:hover .art, #game .pot:focus-visible .art { transform: translateY(calc(-1 * var(--s))); }
+#game .pot:hover i, #game .pot:focus-visible i { color: var(--candle-light); }
+#game .pot.splash-good .art { animation: splash 420ms steps(4); filter: drop-shadow(0 0 10px rgba(91, 227, 125, 0.7)); }
+#game .pot.splash-bad .art { animation: splash 420ms steps(4); filter: drop-shadow(0 0 10px rgba(214, 58, 58, 0.7)); }
+@keyframes splash { 25% { transform: translateY(calc(-3 * var(--s))) scale(1.04); } 50% { transform: translateY(var(--s)); } }
+
+/* ---- order: the numbered slots, first to last, and the pile to pick from */
+#game .board:has(.slots) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; text-align: left; }
+#game .slots { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(2 * var(--s)); }
+#game .slots li {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 10px 4px 6px;
+  background: var(--stone-deep); box-shadow: inset 0 0 0 var(--s) var(--stone);
+}
+#game .slots .n { flex: none; font: 8px/1 "Press Start 2P", monospace; color: var(--wick); background: var(--fog); padding: 4px 4px 4px 5px; }
+#game .slots .t { font-size: var(--t-small); line-height: 1.02; color: var(--fog); }
+#game .slots li.filled { background: var(--k); box-shadow: inset 0 0 0 var(--s) var(--candle-deep); animation: open 160ms steps(4); }
+#game .slots li.filled .n { background: var(--candle); }
+#game .slots li.filled .t { color: var(--ink-bright); }
+#game .pile { display: grid; gap: calc(3 * var(--s)); }
+#game .pile button {
+  --a: var(--s-answer); position: relative; min-height: 52px; display: flex; gap: 10px; align-items: center; text-align: left;
+  padding: 0 calc(2 * var(--s)) 0 calc(4 * var(--a)); border: calc(7 * var(--a)) solid transparent;
+  border-image: url("../../assets/third-party/fantasy-ui-borders/haunted/answer-rest.png") 13 fill / calc(13 * var(--a)) stretch;
+  background: none; image-rendering: pixelated; font-size: var(--t-small); line-height: 1.02; color: var(--ink);
+  animation: deal 120ms steps(2) backwards; animation-delay: calc(var(--i, 0) * 40ms);
+}
+#game .pile button b { flex: none; font-weight: 400; }
+#game .pile button b i { font: normal 8px/1 "Press Start 2P", monospace; color: var(--wick); background: var(--candle); padding: 3px 3px 3px 4px; box-shadow: 0 var(--s) 0 var(--candle-deep); }
+#game .pile button:hover, #game .pile button.sel, #game .pile button:focus-visible {
+  border-image-source: url("../../assets/third-party/fantasy-ui-borders/haunted/answer-hover.png"); color: var(--ink-bright);
+}
+#game .pile button.nope { border-image-source: url("../../assets/third-party/fantasy-ui-borders/haunted/answer-wrong.png"); animation: shudder 240ms steps(4); }
+
+@media (max-width: 640px) {
+  #game { padding: 6px; }
+  #game .arena { padding: var(--s) calc(2 * var(--s)) calc(2 * var(--s)); }
+  #game h2 { font-size: 34px; }
+  #game .sky { height: 190px; }
+  #game .stmt { font-size: var(--t-small); padding: 8px 10px 10px; }
+  #game .pot { min-width: 0; }
+  #game .pot .art svg { width: 72px; height: 51px; }
+  #game .board:has(.slots) { grid-template-columns: 1fr; gap: 10px; }
+  #game .pile { order: -1; }
+  #game .slots li, #game .pile button { min-height: 44px; }
+}
+@media (max-height: 520px) {
+  #game { padding: 4px; }
+  #game .arena { gap: var(--s); padding: var(--s) calc(3 * var(--s)); border-width: 16px; border-image-width: 16px; }
+  #game h2 { font-size: 30px; }
+  #game .how { font-size: var(--t-tiny); }
+  #game .sky { height: 140px; }
+  #game .pot .art svg { width: 48px; height: 34px; }
+  #game .slots li, #game .pile button { min-height: 40px; }
+  #game .slots .t, #game .pile button { font-size: var(--t-tiny); }
+}
+/* a finger has no arrow keys */
+@media (pointer: coarse) { #game .pot i { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #game .arena, #game .slots li.filled, #game .pile button { animation: none; }
+  #game .pot .art { animation: none !important; }
+}

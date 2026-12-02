@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="/src/ui/cards.css" />
     <link rel="stylesheet" href="/src/ui/encounter.css" />
     <link rel="stylesheet" href="/src/ui/movie.css" />
+    <link rel="stylesheet" href="/src/ui/minigame.css" />
     <link rel="stylesheet" href="/src/ui/map.css" />
   </head>
   <body>
@@ -70,9 +71,14 @@
       <section id="battle" hidden>
         <div class="foe">
           <span class="name"></span>
-          <div class="unrest" role="img" aria-label="Unrest"></div>
+          <div class="hp" role="img"><span class="label">HP</span><span class="bar"><i></i></span></div>
+        </div>
+        <div class="hero">
+          <span class="who">You</span>
+          <div class="hp" role="img"><span class="label">Lantern</span><span class="bar"><i></i></span></div>
         </div>
         <div class="panel">
+          <p class="attack"></p>
           <p class="question"></p>
           <div class="options" role="group" aria-label="Answers"></div>
           <div class="reply">
@@ -103,8 +109,8 @@
         <p class="guide"><span class="mark" data-icon="atlas" aria-hidden="true"></span><span>I am Atlas, your guide from Euphoria. This house is our investing course, haunted. Every room is one short lesson.</span></p>
         <ol class="steps">
           <li><span class="icon" data-icon="wisp" aria-hidden="true"></span><span><b>Explore with your lantern.</b> Glowing wisps mark the clues.</span></li>
-          <li><span class="icon" data-icon="candle" aria-hidden="true"></span><span><b>Look at each clue.</b> It plays a short movie and lights one of the room's three candles.</span></li>
-          <li><span class="icon" data-icon="ghost" aria-hidden="true"></span><span><b>Face the ghost.</b> With all three candles lit, answer its questions to set it free and open the next door.</span></li>
+          <li><span class="icon" data-icon="candle" aria-hidden="true"></span><span><b>Look at each clue.</b> It is a short movie or a quick game, and it lights one of the room's three candles.</span></li>
+          <li><span class="icon" data-icon="ghost" aria-hidden="true"></span><span><b>Battle the ghost.</b> With all three candles lit, it attacks with questions. Every right answer is a hit. Drain its health to set it free.</span></li>
         </ol>
         <button id="begin" type="button">Start exploring</button>
         <p class="hint"><span class="hint-keys">Move with WASD or the arrow keys. Press E to look at things and M for the map.</span><span class="hint-touch">Drag on the left side of the screen to move. Tap the button to look at things, and the map icon for the map.</span></p>
@@ -125,6 +131,18 @@
           <button id="restart" type="button" class="quiet">Play from the start</button>
         </div>
         <p class="said" id="share-said" aria-live="polite"></p>
+      </section>
+
+      <section id="game" hidden aria-label="A clue game" tabindex="-1">
+        <div class="arena">
+          <p class="kicker"></p>
+          <h2></h2>
+          <p class="how"></p>
+          <div class="board"></div>
+          <p class="said" aria-live="polite"></p>
+          <div class="pips" aria-hidden="true"></div>
+          <button type="button" class="gilded go">Start</button>
+        </div>
       </section>
 
       <section id="movie" hidden aria-live="polite" aria-label="A memory" tabindex="-1">

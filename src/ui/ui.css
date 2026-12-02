@@ -31,8 +31,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: inherit; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* keyboard focus is ghost teal, and teal is used for nothing else */
-:focus-visible { outline: calc(2 * var(--s)) solid var(--ghost); outline-offset: var(--s); }
+/* no focus rings: every control shows keyboard focus with its own highlight (the gilded frame lights up,
+   icon buttons and answers turn candle gold), the same look as hovering it */
+:focus-visible { outline: none; }
 
 #stage { position: fixed; inset: 0; overflow: hidden; }
 #view { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; }

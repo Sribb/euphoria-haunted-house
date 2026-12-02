@@ -19,6 +19,13 @@
  *   Both checks also confirm that no raw question/option string is passed as the
  *   first argument (the first argument must be a numeric literal, not a string).
  *
+ *   The clue games (src/game/minigames.ts) are checked the same way:
+ *   sortGame(n, ["prefix", ...], ...):
+ *     - every prefix matches exactly one statement in lesson n's trueFalse set
+ *   orderGame(n, [i, j, ...], ...):
+ *     - lesson n has a dragSort step, and the picks are increasing indices into its items,
+ *       so the game keeps the lesson's own order
+ *
  * Usage:
  *   node scripts/check-lessons.mjs          (called by npm run check:lessons)
  */
@@ -63,6 +70,10 @@ const CHOICE_RE = /choiceQuestion\(\s*(\d+)\s*,\s*"(microCheck|quiz)"\s*(?:,\s*(
 // trueFalseQuestion(n, "startsWith", ...)
 // The prefix is the second argument (a string literal).
 const TF_RE = /trueFalseQuestion\(\s*(\d+)\s*,\s*"([^"]+)"\s*,/g;
+
+// sortGame(n, ["prefix", "prefix", ...], ...)  and  orderGame(n, [0, 1, 2], ...)
+const SORT_RE = /sortGame\(\s*(\d+)\s*,\s*\[([^\]]*)\]/g;
+const ORDER_RE = /orderGame\(\s*(\d+)\s*,\s*\[([^\]]*)\]/g;
 
 // Detect hand-typed strings as first argument (a string where a number is expected)
 const BAD_CHOICE_RE = /choiceQuestion\(\s*"/g;
@@ -159,12 +170,40 @@ for (const rel of SCRIPT_FILES) {
       fail(rel, line, `trueFalseQuestion: lesson ${n} has ${matches.length} statements starting "${prefix}" — prefix is ambiguous`);
     }
   }
+
+  // Check sortGame calls: each prefix names exactly one of the lesson's true-or-false statements
+  SORT_RE.lastIndex = 0;
+  while ((m = SORT_RE.exec(src)) !== null) {
+    const line = lineOf(src, m.index);
+    const n = parseInt(m[1], 10);
+    const lsn = getLesson(n);
+    const statements = lsn ? stepsOfType(lsn, "trueFalse").flatMap((x) => x.statements ?? []) : [];
+    if (!statements.length) { fail(rel, line, `sortGame: lesson ${n} has no true-or-false statements`); continue; }
+    for (const [, prefix] of m[2].matchAll(/"([^"]+)"/g)) {
+      const hits = statements.filter((x) => x.s.startsWith(prefix)).length;
+      if (hits !== 1) fail(rel, line, `sortGame: lesson ${n} has ${hits} statements starting "${prefix}" (needs exactly one)`);
+    }
+  }
+
+  // Check orderGame calls: increasing indices into the lesson's drag-to-order items
+  ORDER_RE.lastIndex = 0;
+  while ((m = ORDER_RE.exec(src)) !== null) {
+    const line = lineOf(src, m.index);
+    const n = parseInt(m[1], 10);
+    const lsn = getLesson(n);
+    const items = lsn ? stepsOfType(lsn, "dragSort")[0]?.items ?? [] : [];
+    const picks = m[2].split(",").map((x) => Number(x.trim()));
+    if (!items.length) { fail(rel, line, `orderGame: lesson ${n} has no dragSort step`); continue; }
+    if (picks.length < 2 || picks.some((p, i) => !Number.isInteger(p) || p < 0 || p >= items.length || (i > 0 && p <= picks[i - 1]))) {
+      fail(rel, line, `orderGame: picks [${m[2]}] must be increasing indices into lesson ${n}'s ${items.length} items`);
+    }
+  }
 }
 
 // ── Report ─────────────────────────────────────────────────────────────────
 
 if (errors === 0) {
-  console.log(`check:lessons — all ${SCRIPT_FILES.length} room scripts OK: every choiceQuestion and trueFalseQuestion points at real lesson content.`);
+  console.log(`check:lessons — all ${SCRIPT_FILES.length} room scripts OK: every question and clue game points at real lesson content.`);
   process.exit(0);
 } else {
   process.exit(1);

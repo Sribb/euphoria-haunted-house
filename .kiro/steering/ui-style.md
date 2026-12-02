@@ -10,7 +10,7 @@ This guide turns the flat violet panels into a haunted, polished UI. It covers e
 ## The three big ideas
 
 1. **Three materials, three jobs.** The house builds its UI from its own furniture. **Gilt** (gold picture frames) is for ceremony: the title, intro and end cards, the movie, and primary buttons. **Iron** (cold riveted fog-grey rules) is for everyday chrome: HUD, prompt, toast, dialog. **Bone** (skulls and bones) belongs only to the ghost: the encounter panel. Never put two materials on one surface.
-2. **Candlelight means "you can act here".** Candle gold (`--candle`, `--candle-light`) appears only on things you can press, the thing that is selected, and progress (lit candles). Everything passive is cold: fog, stone and violet. Blood means danger or a wrong answer. Ectoplasm green means right. Ghost teal (`--ghost`) is reserved for the keyboard focus ring, so focus is never confused with selection.
+2. **Candlelight means "you can act here".** Candle gold (`--candle`, `--candle-light`) appears only on things you can press, the thing that is selected, and progress (lit candles). Everything passive is cold: fog, stone and violet. Blood means danger or a wrong answer. Ectoplasm green means right. Keyboard focus has no ring: a focused control looks exactly like a hovered one (the lit gilded frame, candle-gold text or icon), so the screen never shows a stray outline.
 3. **One pixel grid.** One art pixel is `--s` (2 CSS px) on every surface. Art is only ever scaled by whole numbers with `image-rendering: pixelated`. Outlines are baked into the art. Motion moves in whole art pixels and uses `steps()`, never smooth easing.
 
 ## References
@@ -138,7 +138,7 @@ Used for Enter the house, Start exploring, Play from the start, the movie's Play
 | --- | --- | --- |
 | Rest | default | `button-rest.png`, text `--candle-light` on violet deep (contrast 6.96) |
 | Hover | `:hover` | `border-image-source: button-hover.png`, text `--ink-bright` on violet mid (contrast 7.9); the art itself rises 1 art px |
-| Focus | `:focus-visible` | hover art plus `outline: calc(2 * var(--s)) solid var(--ghost); outline-offset: var(--s);` |
+| Focus | `:focus-visible` | hover art, no outline |
 | Pressed | `:active` | `button-press.png`, text `--candle-light` on `#241A33` (11.8) |
 | Disabled | `:disabled` | `button-disabled.png`, text `--muted`, `cursor: default` |
 
@@ -167,7 +167,7 @@ Icons inside buttons: an `<img>` or a `::before` of `calc(16 * var(--s))` square
 | --- | --- | --- | --- |
 | Rest | none | `answer-rest.png` (fog rule, `#241A33` fill) | number cap in candle |
 | Hover or selected | `:hover:not(:disabled)` and `.sel:not(:disabled)` | `answer-hover.png` (candle rule) | the pointer appears (below) |
-| Focus | `:focus-visible` | same as selected | ghost teal outline as on gilded buttons |
+| Focus | `:focus-visible` | same as selected | no outline |
 | Right | `.right` | `answer-right.png` | `::after` icon `icons/ecto/right.png` at `margin-left: auto` |
 | Wrong | `.wrong` | `answer-wrong.png` | `::after` icon `icons/blood/wrong.png` |
 | Spent | `:disabled:not(.right):not(.wrong)` | `answer-disabled.png` | text `--muted`; number cap `background: var(--fog); box-shadow: none` |
@@ -300,7 +300,7 @@ Under `@media (prefers-reduced-motion: reduce)`: no animation and no transition 
 ## Accessibility
 
 - **Contrast.** Every text pair above is at least 4.5:1. Blood `#D63A3A` is only for icons and text of 24px or more.
-- **Focus.** Every focusable control gets `:focus-visible { outline: calc(2 * var(--s)) solid var(--ghost); outline-offset: var(--s); }`. Never remove an outline without this. Teal is never used for anything else.
+- **Focus.** No focus rings (`:focus-visible { outline: none; }`). Every focusable control must instead give `:focus-visible` the same look as `:hover`, so a keyboard player always sees where they are. Never add a control without that hover-and-focus state.
 - **Selection is not colour alone.** The selected answer has the candle frame and the pointer. Right and wrong have frame colour, icon and sentence.
 - **Touch targets.** Gilded buttons are 70px tall. Answers have `min-height: 56px`. The sound button is at least 56px. Keep 8px between targets.
 - **Phones down to 390px.** Cards are at most `calc(100% - 24px)` wide. At 390px the gilt card's content box is 270px; the phone hero (Jacquard 12 at 63px) fits. Check the title, intro, end card, encounter and dialog at 390 x 844 in devtools.

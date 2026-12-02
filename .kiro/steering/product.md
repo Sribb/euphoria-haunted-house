@@ -19,15 +19,15 @@ Teens and beginners who think investing is boring or scary. The pitch: investing
 Costume Contest judges want spooky design that improves the app, not decoration. Every haunted effect must do a job:
 
 - A room starts dark. Each thing you learn lights a candle. The light in the room is the progress bar.
-- The ghost's mood shows how you are doing. It calms down as you answer correctly.
+- The ghost's mood shows how you are doing. It calms down as you answer correctly, and its health bar drains.
 - A wrong answer makes the room flicker, and the ghost explains the mistake. Wrong answers teach. They never just punish.
 - The mansion map shows freed rooms lit and locked rooms dark, so you always know what is next.
 
 ## Core loop (built in room 1)
 
 1. Walk the room with a lantern. Most of it is dark.
-2. Three clues glow with a wisp. Looking at one plays a short fullscreen Halloween pixel movie of the lesson (Play to start, no skipping, Continue at the end) and lights one candle.
-3. With all three candles lit, face the ghost. The encounter asks questions from the lesson. Each right answer drains the ghost's unrest. A wrong answer makes the room flicker, the ghost explains, and the same question comes back.
+2. Three clues glow with a wisp. Each one lights a candle. One plays a short fullscreen Halloween pixel movie of the lesson's story (Play to start, no skipping, Continue at the end). The others are quick clue games built from the lesson's own practice steps: sort its true-or-false statements into two cauldrons before they land, or pick its drag-to-order items first to last. A game never fails you: a miss shows the right answer, and the candle lights anyway.
+3. With all three candles lit, battle the ghost: a turn-based boss battle in the style of a classic handheld monster battle (no names, characters or art from any real game). The ghost and you each have a health bar. Each turn the ghost attacks with a question from the lesson, named like a move ("The Miser used Locked Drawer!"), and the answers are your moves. A right answer is a hit on the ghost. A wrong answer hits your lantern, the ghost lunges, the room flickers, the ghost explains, and the question comes back later. If your lantern runs out, Atlas relights it to full: nobody loses for good. The rules are src/game/battle.ts (.kiro/specs/boss-battle).
 4. The freed ghost thanks you and rises away, warm light fills the room, and the door unseals.
 5. Walk through the door to finish the room.
 
@@ -41,7 +41,7 @@ The lesson content comes from Euphoria's Investing Fundamentals course, lessons 
 4. The Portrait Gallery: Stocks vs. Bonds
 5. The Kitchen: Diversification (do not keep every egg in one basket)
 
-Each source lesson has about 20 steps. A room should use a short subset: the hook, two or three teaching beats, and one question. The tone can be spookier, but every number and fact must stay exactly as it is in the source.
+Each source lesson has about 20 steps. A room should use a short subset: one story movie, one or two clue games, and two battle questions (the last ghost, the Cook, asks three). A whole room should take a minute or two. The tone can be spookier, but every number and fact must stay exactly as it is in the source.
 
 ## UI rules
 

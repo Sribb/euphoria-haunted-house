@@ -1,8 +1,4 @@
 import * as THREE from "three";
-import story2 from "../content/euphoria/if2-story.json";
-import { candleLit } from "./art/candle";
-import { miserRestless } from "./art/miser";
-import { wisp } from "./art/props";
 import { Sound } from "./game/audio";
 import { Billboard } from "./game/billboard";
 import { FollowCamera } from "./game/camera";
@@ -15,18 +11,20 @@ import { createPipeline } from "./game/pipeline";
 import { Player, type Blocker } from "./game/player";
 import type { Clue, Room, RoomScript } from "./game/room";
 import { NEXT_ROOMS, ROOMS, TOTAL_ROOMS } from "./game/rooms";
-import { QuestionQueue } from "./game/encounter";
+import { Battle } from "./game/battle";
+import type { MiniGame } from "./game/minigames";
 import { parseSave } from "./game/save";
 import { buildPlan } from "./lib/pixel/story/engine";
-import { spriteToSvgMarkup } from "./lib/pixel/svg";
+import { BattleScreen } from "./ui/battle";
+import { GamePlayer } from "./ui/minigame";
 import { MoviePlayer } from "./ui/movie";
 import { CluePointer } from "./ui/pointer";
 import { UI } from "./ui/ui";
 import { wireMap } from "./ui/map";
+import { wireTitle } from "./ui/title";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SAVE_KEY = "euphoria-haunted-v2";
-const INTRO_KEY = "euphoria-haunted-intro-seen";
 const SCORE_KEY = "euphoria-haunted-first-try";
 const TARGET_H = 190;
 
@@ -45,6 +43,8 @@ const input = new Input(document.getElementById("stage")!);
 const sound = new Sound();
 const ui = new UI(reducedMotion);
 const movies = new MoviePlayer(reducedMotion);
+const games = new GamePlayer(reducedMotion);
+const battle = new BattleScreen(ui);
 const cam = new FollowCamera(pipeline.camera, { x0: -8.6, x1: 8.6, u0: -3.3, u1: 7.9 });
 const pointer = new CluePointer(document.getElementById("stage")!);
 
@@ -161,9 +161,19 @@ const playMovie = async (id: string, freezeAt?: number) => {
   ui.focusGame();
 };
 
+/** A clue game (game/minigames.ts): Start, play, Continue. Every game ends with the candle lit. */
+const playGame = async (game: MiniGame) => {
+  ui.busy = true;
+  ui.prompt(null);
+  await games.play(game, { start: () => sound.blip(), right: (i) => sound.chime(i), wrong: () => sound.wrong(), end: () => sound.right() });
+  ui.busy = false;
+  ui.focusGame();
+};
+
 const examine = async (clue: Clue) => {
   sound.open();
-  await playMovie(clue.id);
+  const game = script.games?.[clue.id];
+  await (game ? playGame(game) : playMovie(clue.id));
   input.takeAction();
   clue.found = true;
   clue.wisp.group.visible = false;
@@ -187,52 +197,56 @@ const encounter = async () => {
   sound.encounter();
   cam.shake(0.45);
   await ui.wipe(true);
-  // face off: the player stands back from the ghost, and the camera frames both above the question panel
-  player.position.set(ghost.position.x, 0, ghost.position.z + 2.3);
+  // the face-off, framed like a handheld monster battle: the ghost up and to the right, you down and to the
+  // left with your back to the camera, each clear of their plate and of the move box
+  player.position.set(ghost.position.x - 1.5, 0, ghost.position.z + 2.1);
   player.velocity.set(0, 0);
+  player.face("up");
   cam.zoom = 2;
-  // centre 0.7 units in front of the ghost: at 2x zoom the ghost's head clears the letterbox and the
-  // player's head and shoulders stay above the question panel
-  cam.jumpTo(ghost.position.clone().add(new THREE.Vector3(0, 0, 0.7)));
+  cam.jumpTo(ghost.position.clone().add(new THREE.Vector3(-0.75, 0, 0.95)));
   flash(0.9, "#FFFBEF");
   await ui.wipe(false);
   await ui.dialog(script.lines.intro, script.ghost.restless);
-  // A missed question goes to the back of the queue. Asking it again at once would hand over the answer
-  // (on a true-or-false question, one wrong guess guarantees the next one).
-  const queue = new QuestionQueue(script.questions);
-  ui.openBattle(script.ghost.name, script.questions.length, script.ghost.restless, [...script.lines.right, ...script.lines.wrong]);
-  let unrest = script.questions.length;
-  while (!queue.done()) {
-    const q = queue.current();
-    const chosen = await ui.ask(q);
-    const good = chosen === q.correct;
-    const qid = `${script.key}:${script.questions.indexOf(q)}`;
+  // The rules are game/battle.ts: a right answer is a hit on the ghost, a wrong one hits your lantern and the
+  // question goes to the back (asking it again at once would hand over the answer), and nobody is knocked out.
+  const fight = new Battle(script.questions);
+  battle.open({ name: script.ghost.name, face: script.ghost.restless, max: fight.ghostMax, replies: [...script.lines.right, ...script.lines.wrong] }, fight.playerMax);
+  const playerTop = () => player.position.clone().add(new THREE.Vector3(0, 1, 0));
+  while (!fight.over()) {
+    const q = fight.current();
+    const n = script.questions.indexOf(q);
+    const attack = script.attacks[n] ?? "Haunt";
+    // the ghost's attack lands as a small jolt; a wrong answer is when it really lunges at you
+    cam.shake(0.12);
+    sound.blip();
+    const turn = fight.answer(await battle.ask(q, attack));
+    const qid = `${script.key}:${n}`;
     if (!(qid in firstTry)) {
-      firstTry[qid] = good;
+      firstTry[qid] = turn.correct;
       try { localStorage.setItem(SCORE_KEY, JSON.stringify(firstTry)); } catch { /* storage blocked */ }
     }
-    if (good) {
-      unrest--;
-      ui.setUnrest(unrest);
+    if (turn.correct) {
       sound.right();
       ghost.setSprite(script.ghost.calm);
       kick.recoil();
-      particles.burst(ghostTop(), ["#6FE3E8", "#DCC8FF", "#FFFBEF"], 24, 1.2, 0.8, 0.8, 0);
-      flash(0.2, "#6FE3E8");
-      cam.shake(0.15);
+      particles.burst(ghostTop(), ["#6FE3E8", "#DCC8FF", "#FFFBEF"], turn.firstTry ? 36 : 24, 1.2, 0.8, 0.8, 0);
+      flash(turn.firstTry ? 0.3 : 0.2, "#6FE3E8");
+      cam.shake(turn.firstTry ? 0.3 : 0.15);
     } else {
       sound.wrong();
       ghost.setSprite(script.ghost.restless);
       kick.lunge();
-      particles.burst(ghostTop(), ["#D63A3A", "#F08A80", "#951C4C"], 24, 1.6, 0.6, 0.7, 0);
+      particles.burst(playerTop(), ["#D63A3A", "#F08A80", "#951C4C"], 24, 1.6, 0.6, 0.7, 0);
       flash(0.12, "#951C4C");
       flicker = 0.6;
       cam.shake(0.6);
     }
-    await ui.answer(q, chosen, pick(good ? script.lines.right : script.lines.wrong), good ? script.ghost.calm : script.ghost.restless);
-    queue.answer(good);
+    // a knocked-out lantern drains to empty, then Atlas relights it to full
+    battle.setHp(turn.ghostHp, turn.revived ? 0 : turn.playerHp);
+    if (turn.revived) setTimeout(() => { battle.setHp(turn.ghostHp, turn.playerHp); sound.ignite(); particles.burst(playerTop(), ["#FFD47A", "#FFE3A0", "#FF9A3C"], 30, 0.9, 1.2, 0.9); }, 1500);
+    await battle.answer(q, turn.chosen, attack, pick(turn.correct ? script.lines.right : script.lines.wrong), turn.correct ? script.ghost.calm : script.ghost.restless, turn);
   }
-  ui.closeBattle();
+  battle.close();
 
   // freed: the ghost glows, thanks you, and rises away; warm light fills the room and the door unseals
   freed = true;
@@ -306,57 +320,17 @@ const leaveRoom = async () => {
   await ui.fade(0, 600);
 };
 
-// ---- title, intro, mute, restart, touch action
-const intro = document.getElementById("intro")!;
-// Atlas is Euphoria's mascot; his sprite ships with the lesson 2 story art. Every size is a whole multiple.
-const ICONS = { wisp: [wisp, 8], candle: [candleLit, 3], ghost: [miserRestless, 2], atlas: [story2.art.actors.atlas, 4] } as const;
-for (const el of document.querySelectorAll<HTMLElement>("[data-icon]")) {
-  const [sprite, size] = ICONS[el.dataset.icon as keyof typeof ICONS];
-  el.innerHTML = spriteToSvgMarkup(sprite, size);
-}
-
-const begin = () => {
-  intro.hidden = true;
-  try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* the intro just shows again next time */ }
-  document.getElementById("hud")!.hidden = false;
-  phase = "explore";
-  input.takeAction();
-  ui.stickHint();
-  ui.focusGame();
-};
-const start = () => {
-  sound.start();
-  document.getElementById("title")!.hidden = true;
-  let seen = false;
-  try { seen = localStorage.getItem(INTRO_KEY) === "1"; } catch { /* storage blocked: show the intro */ }
-  if (seen) return begin();
-  intro.hidden = false;
-  (document.getElementById("begin") as HTMLButtonElement).focus();
-};
-document.getElementById("start")!.addEventListener("click", start);
-document.getElementById("begin")!.addEventListener("click", begin);
-const muteBtn = document.getElementById("mute")!;
-muteBtn.addEventListener("click", () => {
-  sound.setMuted(!sound.muted);
-  muteBtn.setAttribute("aria-pressed", String(sound.muted));
-  muteBtn.textContent = sound.muted ? "Sound off" : "Sound on";
-  // back to the room, so the next Space or Enter acts in the game and does not flip the sound again
-  ui.focusGame();
-});
+// ---- title, intro, sound, touch action (ui/title.ts), and Play from the start
+const title = wireTitle(ui, sound, input, () => { phase = "explore"; });
 // the mansion map (M or the HUD's Map button) pauses the room while it is open
 wireMap(ROOMS, ui, input, () => phase === "explore" && !ui.busy, () => ({ index: roomIndex, lit, freed }), (o) => (o ? sound.open() : sound.blip()));
 document.getElementById("restart")!.addEventListener("click", () => {
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SCORE_KEY); } catch { /* nothing to clear */ }
   location.reload();
 });
-document.getElementById("act")!.addEventListener("click", () => input.pressAction());
 player.onStep = () => sound.step();
 load();
-// the game is ready: the title's button was "Loading..." until now
-const startBtn = document.getElementById("start") as HTMLButtonElement;
-startBtn.textContent = "Enter the house";
-startBtn.disabled = false;
-startBtn.focus();
+title.ready();
 
 // ---- the frame loop
 const projectToScreen = (p: THREE.Vector3) => {
@@ -474,6 +448,9 @@ if (import.meta.env.DEV) {
       clueIds: () => room.clues.map((c) => c.id),
       clueAt: (id: string) => room.clues.find((c) => c.id === id)!.at.toArray(),
       answerKey: () => script.questions.map((q) => q.correct),
+      /** What each clue plays, and for a game its answer key: the sort game's bins in order, or the order game's item count. */
+      clueKinds: () => room.clues.map((c) => [c.id, script.games?.[c.id]?.kind ?? "movie"]),
+      gameKey: (id: string) => { const g = script.games?.[id]; return !g ? null : g.kind === "sort" ? g.items.map((x) => x.bin) : g.items.length; },
       questions: () => script.questions.map((q) => ({ prompt: q.prompt, correct: q.correct })),
       /** Lights every candle without the movies, for quick visual checks. */
       lightAll: () => {

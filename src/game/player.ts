@@ -39,6 +39,13 @@ export class Player {
     this.sprite.still();
   }
 
+  /** Turns to face `f` without moving (the battle turns you to face the ghost). */
+  face(f: Facing) {
+    this.facing = f;
+    this.sprite.setSprite(PLAYER_SPRITES[f]);
+    this.sprite.still();
+  }
+
   update(
     dt: number,
     t: number,

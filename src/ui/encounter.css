@@ -1,12 +1,12 @@
 /*
- * Bone: skulls and bones belong only to the ghost. The encounter's name plate, unrest skulls, question
- * panel and answers. See .kiro/steering/ui-style.md.
+ * The boss battle (src/ui/battle.ts). Bone belongs to the ghost: its name plate and the move box. The ghost's
+ * plate and health bar sit top left, yours above the move box at the bottom right. See .kiro/steering/ui-style.md.
  */
 #battle { position: absolute; inset: 0; pointer-events: none; }
 /* the face-off owns the screen: the HUD's status steps aside, the sound button stays */
 #stage.battle #hud .status { visibility: hidden; }
 
-/* The ghost's name on a blood plate that straddles the bottom of the top letterbox bar, unrest skulls under
+/* The ghost's name on a blood plate that straddles the bottom of the top letterbox bar, its health bar under
    it. It sits at the left, where the HUD was, so it never covers the ghost's head (tall hats reach the bar). */
 #battle .foe { position: absolute; top: calc(7vh - 16 * var(--s)); left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 #battle .name {
@@ -16,15 +16,31 @@
   image-rendering: pixelated; font: 400 42px/1 "Jacquard 12", "Jersey 10", serif; white-space: pre;
   color: var(--ink-bright); text-shadow: 0 var(--s) 0 #5e1f0b;
 }
-#battle .unrest { display: flex; align-items: center; gap: calc(2 * var(--s)); margin-left: calc(7 * var(--s)); }
-#battle .unrest .label { margin-right: 4px; font: 8px/1 "Press Start 2P", monospace; text-transform: uppercase; color: var(--ink); text-shadow: var(--text-outline); }
-#battle .unrest i { width: calc(16 * var(--s)); height: calc(16 * var(--s)); background: url("../../assets/third-party/graveyard-1bit/haunted/icons/blood/skull.png") 0 0 / 100% 100%; image-rendering: pixelated; }
-/* a calmed skull flares candle gold for two frames, then goes dark */
-#battle .unrest i.gone { background-image: url("../../assets/third-party/graveyard-1bit/haunted/icons/fog/skull.png"); animation: skull-lost 240ms steps(1); }
-@keyframes skull-lost {
-  0% { background-image: url("../../assets/third-party/graveyard-1bit/haunted/icons/blood/skull.png"); }
-  33% { background-image: url("../../assets/third-party/graveyard-1bit/haunted/icons/candle/skull.png"); }
+/* Health bars, drained in whole steps: ectoplasm while healthy, candle gold at half, blood at a quarter */
+#battle .hp { --hp: 100%; display: flex; align-items: center; gap: 8px; }
+#battle .foe .hp { margin-left: calc(7 * var(--s)); }
+#battle .hp .label { font: 8px/1 "Press Start 2P", monospace; text-transform: uppercase; color: var(--candle-light); text-shadow: var(--text-outline); }
+#battle .hp .bar {
+  position: relative; width: calc(64 * var(--s)); height: calc(5 * var(--s)); background: var(--stone-deep);
+  box-shadow: 0 0 0 var(--s) var(--outline), 0 0 0 calc(2 * var(--s)) var(--stone-light), 0 0 0 calc(3 * var(--s)) var(--outline);
 }
+#battle .hp .bar i {
+  position: absolute; inset: 0 auto 0 0; width: var(--hp); background: var(--ecto);
+  box-shadow: inset 0 var(--s) 0 #b4f7a1, inset 0 calc(-1 * var(--s)) 0 #1f7a3a; transition: width 700ms steps(14);
+}
+#battle .hp.mid .bar i { background: var(--candle); box-shadow: inset 0 var(--s) 0 var(--candle-light), inset 0 calc(-1 * var(--s)) 0 var(--candle-deep); }
+#battle .hp.low .bar i { background: var(--blood); box-shadow: inset 0 var(--s) 0 var(--blood-light), inset 0 calc(-1 * var(--s)) 0 var(--blood-deep); }
+#battle .hp.instant .bar i { transition: none; }
+
+/* Your plate: bottom right, just above the move box (battle.ts keeps --panel-h in step with the box). */
+#battle .hero {
+  position: absolute; right: max(12px, calc(50% - 410px)); bottom: calc(24px + var(--panel-h, 220px) + 12px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding: 8px 12px 12px;
+  background: var(--surface); box-shadow: 0 0 0 var(--s) var(--outline), 0 0 0 calc(2 * var(--s)) var(--stone-light), 0 0 0 calc(3 * var(--s)) var(--outline);
+}
+#battle .hero .who { font: 400 32px/1 "Jacquard 12", "Jersey 10", serif; color: var(--ink-bright); text-shadow: 0 var(--s) 0 var(--violet-deep); }
+/* the map is for exploring: its button steps aside for the battle like the HUD's status does */
+#stage.battle #map-btn { visibility: hidden; }
 
 /* The question panel. ui.ts locks its height for each question, so it is the same size while it asks and
    while it explains. --cap is the most of the screen it may take before it scrolls. */
@@ -39,6 +55,8 @@
   scrollbar-width: thin; scrollbar-color: var(--fog) var(--surface);
   animation: open 160ms steps(4) backwards;
 }
+/* the ghost's attack, called like an old handheld battle: "THE MISER USED LOCKED DRAWER!" */
+#battle .attack { flex: none; margin: 0 0 10px; font: 8px/1.5 "Press Start 2P", monospace; text-transform: uppercase; color: var(--blood-light); }
 #battle .question { flex: none; margin: 0 0 12px; font-size: var(--t-body); line-height: 1.08; }
 
 /* Answers. --a is the answer art's pixel size (1px on phones). The frame is drawn 13 art pixels wide, but
@@ -124,9 +142,11 @@
   /* compact: the plate drops "The" to clear the sound button, answers stack, the panel hugs the bottom */
   #battle .foe { left: 10px; }
   #battle .name .the { display: none; }
-  /* the skulls tuck under the plate's left end, clear of the ghost's hat; "Unrest" stays in the label */
-  #battle .unrest { margin-left: 4px; }
-  #battle .unrest .label { display: none; }
+  #battle .foe .hp { margin-left: 4px; }
+  #battle .hp .bar { width: calc(48 * var(--s)); }
+  #battle .hero { right: 8px; bottom: calc(8px + var(--panel-h, 220px) + 8px); padding: 4px 8px 8px; gap: 8px; }
+  #battle .hero .who { font-size: 26px; }
+  #battle .attack { margin-bottom: 6px; }
   #battle .panel { --cap: 64vh; width: calc(100% - 16px); bottom: 8px; padding: var(--s) var(--s); }
   #battle .question { margin-bottom: 8px; }
   #battle .options { grid-template-columns: 1fr; gap: 6px 16px; margin-bottom: 6px; }
@@ -136,12 +156,14 @@
   #battle .reply .portrait { margin: 6px 0 2px 4px; }
   #battle .reply .portrait svg { width: 30px; height: 32px; }
 }
-/* Short screens (a phone on its side): the plate and skulls share one row at the very top, the bones are drawn
+/* Short screens (a phone on its side): the plate and health bar share one row at the very top, the bones are drawn
    at one pixel per art pixel and the type steps down, so the ghost keeps what room there is. */
 @media (max-height: 520px) {
   #battle .foe { top: 4px; flex-direction: row; align-items: center; }
-  #battle .unrest { margin-left: 0; }
-  #battle .unrest .label { display: none; }
+  #battle .foe .hp { margin-left: 0; }
+  #battle .hero { top: 4px; right: 72px; bottom: auto; flex-direction: row; align-items: center; padding: 4px 8px; }
+  #battle .hero .who { font-size: 24px; }
+  #battle .attack { margin-bottom: 4px; }
   #battle .panel { --cap: calc(100vh - 80px); bottom: 6px; padding: 0 calc(2 * var(--s)); border-width: 16px; border-image-width: 16px; }
   #battle .question { font-size: var(--t-small); margin-bottom: 6px; }
   #battle .options { margin-bottom: 4px; }

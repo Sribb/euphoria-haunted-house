@@ -3,11 +3,12 @@ import type { PixelSprite } from "../lib/pixel/types";
 import type { Billboard } from "./billboard";
 import type { Candle } from "./candles";
 import type { Movie } from "./movies";
+import type { MiniGame } from "./minigames";
 
 /**
  * What every room provides. A room is two halves: its 3D build (geometry, lights, clues, candles, the
  * doorway) and its script (the lesson's ghost, lines, questions and movies). main.ts runs any room
- * through the same loop: explore, light three candles, face the ghost, walk through the door.
+ * through the same loop: explore, light three candles (each clue is a movie or a game), battle the ghost, walk through the door.
  */
 
 export type Rect = { x0: number; z0: number; x1: number; z1: number };
@@ -40,9 +41,13 @@ export type RoomScript = {
   key: string;
   name: string;
   build: () => Room;
+  /** Each clue plays either a movie or a game, keyed by the clue's id. */
   movies: Record<string, Movie>;
+  games?: Record<string, MiniGame>;
   clueLabels: Record<string, string>;
   ghost: { name: string; restless: PixelSprite; calm: PixelSprite; freed: PixelSprite; light: string };
   lines: { tooSoon: Page[]; intro: Page[]; freed: Page[]; right: string[]; wrong: string[] };
+  /** The names of the ghost's attacks in the boss battle, one per question, in order. */
+  attacks: string[];
   questions: Question[];
 };

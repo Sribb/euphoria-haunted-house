@@ -90,7 +90,6 @@
 #movie .play::before, #movie .continue::after { content: ""; flex: none; width: calc(16 * var(--ms)); height: calc(16 * var(--ms)); background: url("../../assets/third-party/graveyard-1bit/haunted/icons/candle/play.png") 0 0 / 100% 100%; image-rendering: pixelated; }
 #movie .continue::after { background-image: url("../../assets/third-party/graveyard-1bit/haunted/icons/candle/next.png"); }
 #movie .play:hover, #movie .continue:hover, #movie .play:focus-visible, #movie .continue:focus-visible { border-image-source: url("../../assets/third-party/dragon-regalia-gui/haunted/button-hover.png"); color: var(--m-bright); }
-#movie .play:focus-visible, #movie .continue:focus-visible { outline: calc(2 * var(--ms)) solid var(--ghost); outline-offset: var(--ms); }
 #movie .play:active, #movie .continue:active { border-image-source: url("../../assets/third-party/dragon-regalia-gui/haunted/button-press.png"); color: var(--candle-light); }
 #movie .continue { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); }
 @keyframes movie-pulse { 50% { filter: drop-shadow(0 0 calc(4 * var(--ms)) rgba(255, 212, 122, 0.5)); } }
