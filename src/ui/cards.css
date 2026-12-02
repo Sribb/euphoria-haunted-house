@@ -165,6 +165,15 @@
   #intro .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   #intro .steps li { align-items: flex-start; gap: 6px; padding: 4px 6px 6px; font-size: var(--t-tiny); }
   #intro .icon, #intro .hint { display: none; }
+  /* the end card: what each ghost taught as two columns of rows, so the way on to Euphoria is a short scroll */
+  #end .score { margin-bottom: 6px; }
+  #end .recap { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; margin-bottom: 8px; text-align: left; }
+  #end .recap li { flex-direction: row; align-items: center; gap: 8px; padding: 4px 6px 6px; }
+  #end .recap svg { width: 30px; height: 32px; }
+  #end .recap .who { flex: 1; min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  #end .recap .room { min-height: 0; }
+  #end .recap .ghost { font: 8px/1.25 "Press Start 2P", monospace; text-transform: uppercase; }
+  #end .recap .point { flex-basis: 100%; }
 }
 /* the shortest phones on their side: Atlas's welcome goes too, so Start exploring stays on screen */
 @media (max-height: 400px) { #intro .guide { display: none; } }

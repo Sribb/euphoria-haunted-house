@@ -107,6 +107,14 @@
   #game .pot { min-width: 0; padding: 0 4px; }
   #game .pot[data-bin="0"] { order: -1; }
   #game .pips { min-height: 24px; }
+  #game .pips svg { width: auto; height: 22px; }
+  #game .said { font-size: var(--t-tiny); }
+  /* once a game is under way its how-to line goes (the Start screen showed it, and the slots' ends and the
+     cauldrons say it again), and the order game gives its pile the wider column, so four items fit */
+  #game .arena:has(.board .slots, .board .sky) .how { display: none; }
+  #game .board:has(.slots) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+  #game .slots li, #game .pile button { min-height: 36px; }
+  #game .slots, #game .pile { gap: calc(2 * var(--s)); }
 }
 /* a finger has no arrow keys */
 @media (pointer: coarse) { #game .pot i { display: none; } }

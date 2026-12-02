@@ -25,13 +25,13 @@ Costume Contest
 
 - GitHub: https://github.com/Sribb/euphoria-haunted-house
 - Working app: https://euphoria-haunted-house.vercel.app (no login needed)
-- Demo video: **FILL IN** the public YouTube link. The 2:25 cut is ready at `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4`; upload steps are in `docs/demo-video-script.md`.
+- Demo video: **FILL IN** the public YouTube link. The 2:25 cut is ready at `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4`; upload steps are in `docs/demo-video-script.md`. The same file is attached to the GitHub release: https://github.com/Sribb/euphoria-haunted-house/releases/tag/v1.0.0
 
 ## About the project
 
 ### Inspiration
 
-We run Euphoria, an app that teaches teenagers to invest. The thing we hear most is that investing feels scary: the words, the charts, the fear of losing money. For Kiroween we took that literally. What if the fear was a haunted house, and every ghost in it was someone who got money wrong? You do not fight the ghosts. You learn what they never understood, and that sets them free.
+We run Euphoria, an app that teaches teenagers to invest. The thing we hear most is that investing feels scary: the words, the charts, the fear of losing money. For Kiroween we took that literally. What if the fear was a haunted house, and every ghost in it was someone who got money wrong? The ghosts do fight back, but the only way to win is to understand what they never did, and that is what sets them free.
 
 ### What it does
 
@@ -40,7 +40,7 @@ Euphoria Haunted House is a 3D pixel-art game that runs in the browser, on deskt
 - You walk a dark room with a lantern. Moonlight comes through arched windows, jack-o'-lanterns flicker, and a ghost blocks the door.
 - The title screen is the house itself, seen from outside at night and slowly circling, with one window lit for every ghost you have already freed.
 - Three glowing wisps mark things the ghost left behind: a drawer, two portraits, a grandfather clock. Each lights one of the room's three candles. One plays a short fullscreen pixel movie of the lesson's story. The others are quick clue games made from the lesson's own practice steps: statements fall toward a True cauldron and a False cauldron and you throw each one before it lands, or you pick the lesson's items in order (who gets paid first when a company is in trouble, safest to wildest, least spread out to most).
-- With all three candles lit, the ghost fights back in a turn-based boss battle. You and the ghost each have a health bar. Each turn the ghost attacks with a real question from the lesson, named like a move ("The Miser used Locked Drawer!"), and your answers are your moves. A right answer is a hit. A wrong answer hits your lantern, the ghost lunges, the room flickers, the ghost explains the mistake, and the question comes back later. If your lantern goes out, Atlas relights it, because wrong answers should teach, not punish.
+- With all three candles lit, the ghost fights back in a turn-based boss battle. You and the ghost each have a health bar. Each turn the ghost attacks with a real question from the lesson, named like a move ("The Miser used Locked Drawer!"), and your answers are your moves. A right answer is a hit. A wrong answer hits your lantern, the ghost lunges, the room flickers, the ghost explains the mistake, and the question comes back later. If your lantern goes out, Atlas, Euphoria's guide, relights it, because wrong answers should teach, not punish.
 - When the ghost is freed, warm light fills the room, the door unseals, and you walk into the next room.
 - Press M, or tap the map icon, for the mansion map: a cutaway of the house where freed rooms glow candle gold with their ghost at peace, your room is marked, and rooms still ahead are dark and nameless. One line always says what to do next.
 - Finish the house and the end card shows what each ghost taught you and your first-try score. "Share your result" turns it into a picture of the five freed ghosts with the score, ready for the phone's share sheet. The link it shares carries the score, so the friend who opens it sees "A friend got 10 of 11 right on the first try. Can you beat it?" on the title screen.
@@ -65,13 +65,14 @@ The spooky design is not decoration. Light is the progress bar. The ghost's mood
 - **A hanging chandelier looked like junk on the rug.** With a top-down camera, anything hanging in the middle of a room lands on the floor on screen. We replaced it with a warm light that swells through the room when the ghost is freed.
 - **Moonlight spilled over the back wall** and drew a hard bright band across the floor. Lowering the moon made the wall's shadow cover the floor, and made the window beams longer and more dramatic.
 - **Bright gold snapped to mint green.** The palette snap picked the nearest colour, and for over-lit gold that was a green. We removed the greens from the 3D palette, because nothing in the rooms is green.
-- **The first playthrough took about fifteen minutes.** Fifteen unskippable movies and fifteen questions was too long. We kept one story movie per room, turned the other clues into games built from the same lessons, and cut each ghost to two questions (the last ghost asks three). A room now takes a minute or two.
+- **The first playthrough took about fifteen minutes.** Fifteen unskippable movies and fifteen questions was too long. We kept six of the story movies (one per room, two in the Clock Tower), turned the other nine clues into games built from the same lessons, and cut each ghost to two questions (the last ghost asks three). A room now takes a minute or two.
+- **A phone on its side is only about 360 pixels tall.** A first-time playtest on a desktop, an upright phone and a sideways phone found four screens that did not fit: the how-to-play card, the sort game's Continue button, the battle's health plates and the battle camera on an upright phone. A second pass through all five rooms found two more (the four-item order games, and the Clockmaker's long name on his plate). We fixed all six and added browser checks for the sideways phone.
 - **Reskinning without redrawing.** Euphoria's story art uses its own colours, so a simple palette swap matched nothing. We shift every green toward autumn by hue instead, which reskins any scene without touching its drawing.
 
 ### Accomplishments that we're proud of
 
 - A 3D room that reads as hand-made pixel art, with real moonbeams through real window openings.
-- Lessons that play as a short movie and two quick games, then come back as a boss battle.
+- Lessons that play as short movies and quick games, then come back as a boss battle.
 - A complete loop that works on a phone, with keyboard and touch controls and a reduced-motion mode.
 - Being honest about reuse: the README lists exactly what came from Euphoria and from our earlier work.
 
@@ -114,10 +115,10 @@ Kiro then pulled four small pure functions out of the game (save parsing, moveme
 
 **Spec-driven development: the mansion map.** For the visible feature we tried Kiro's Quick Spec, which writes requirements, design and tasks in one pass. We answered its questions up front in the prompt, then reviewed the three documents before any code: the next-step line would have read "in the The Foyer", the property tests were marked optional, and one browser check contradicted itself. Kiro then wrote `mapState()`, the pure function that turns the save into each room's state, and 7 fast-check properties for it (rooms before yours are freed, rooms after are locked, exactly one room is yours, the next step names the right room). Those are in the game as Kiro wrote them. Kiro's free credits ran out at the end of that build, and its overlay only drew a static picture, so Claude Code finished the drawing, the input handling and the browser checks in review. The `tasks.md` file lists exactly which task each of us did.
 
+**Spec-driven development: the boss battle.** When Kiro's free credits renewed on December 1, we used them on the biggest new system. Kiro wrote `.kiro/specs/boss-battle/` as a Quick Spec, then `src/game/battle.ts`: the ghost loses one health per right answer, a wrong answer costs your lantern one and sends the question to the back (reusing the existing queue, not a copy), a lantern at zero is relit to full, and bad input changes nothing. Its 12 property tests check every rule, and Kiro caught and fixed a wrong guard in one of its own properties. We fixed the interface in the prompt so the battle screen could be built at the same time, and Kiro's code is in the game as it wrote it. The run used 5.4 credits.
+
 **What we learned about Kiro.** The review gates were the most useful part. Reading `requirements.md` before any code existed is where we added the two cases that later found real bugs: "a save can be any JSON value" and "a swap can be any string". Property tests are only worth something when they run the shipped code, not a copy of it. And hooks need the right trigger: file-save hooks miss edits made through the shell, so a check at the end of each turn is the safety net.
 
 **The full record.** Every Kiro run, with the exact prompt, the credits it used, what came back and what review changed, is in `docs/kiro-log.md` in the repo.
-
-**Spec-driven development: the boss battle.** When Kiro's free credits renewed on December 1, we used them on the biggest new system. Kiro wrote `.kiro/specs/boss-battle/` as a Quick Spec, then `src/game/battle.ts`: the ghost loses one health per right answer, a wrong answer costs your lantern one and sends the question to the back (reusing the existing queue, not a copy), a lantern at zero is relit to full, and bad input changes nothing. Its 12 property tests check every rule, and Kiro caught and fixed a wrong guard in one of its own properties. We fixed the interface in the prompt so the battle screen could be built at the same time, and Kiro's code is in the game as it wrote it. The run used 5.4 credits.
 
 **Kiro surfaces used.** Kiro CLI (V3 agent, headless, spec mode and default mode), steering, hooks, specs (requirements-first and Quick Spec) and property-based testing. We did not use the IDE, Web, Crew or powers.

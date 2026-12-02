@@ -164,6 +164,8 @@
   #battle .hero { top: 4px; right: 72px; bottom: auto; flex-direction: row; align-items: center; padding: 4px 8px; }
   #battle .name .the { display: none; }
   #battle .hp .bar { width: calc(48 * var(--s)); }
+  /* the bars' own labels go, so a long name ("Clockmaker") and your plate still fit on one row */
+  #battle .hp .label { display: none; }
   #stage.battle #mute { width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
   #battle .hero .who { font-size: 24px; }
   #battle .attack { margin-bottom: 4px; font-size: 8px; }

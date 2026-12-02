@@ -13,9 +13,10 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 - [x] **All source, assets and instructions needed to run it.** `npm install`, then `npm run dev`.
 - [x] **URL to the working app.** https://euphoria-haunted-house.vercel.app, no login needed.
 - [ ] **Text description** of features and functionality. Ready to paste from `docs/devpost.md`.
-- [ ] **Demo video.** The new 2:25 cut is made: `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4` (it opens on the 3D house and shows the clue games and a boss battle; the old cut is kept as `-v1.mp4`). You only need to upload it to YouTube as Public; title and description are in `docs/demo-video-script.md`, plus an optional voiceover.
+- [ ] **Demo video.** The new 2:25 cut is made: `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-demo.mp4` (it opens on the 3D house and shows the clue games and a boss battle; the old cut is kept as `-v1.mp4`). You only need to upload it to YouTube as Public; title and description are in `docs/demo-video-script.md`, plus an optional voiceover. Until then, the same file is attached to the GitHub release (https://github.com/Sribb/euphoria-haunted-house/releases/tag/v1.0.0), which the README links to.
 - [ ] **Write-up on how Kiro was used.** Written from what actually happened, in `docs/devpost.md`. Read it once and make the wording yours.
 - [ ] **Category selected:** Costume Contest.
+- [ ] **The repo's social preview** (the picture shown when the GitHub link is shared). GitHub only takes it by hand: Settings, General, Social preview, then upload `docs/media/social-preview.png`.
 
 ## Rules to keep in mind
 
@@ -31,7 +32,7 @@ This list follows the requirements on the Kiroween 2026 overview page. Read the 
 | --- | --- | --- |
 | Potential Impact | Real problem, real audience, would someone use it? | Strong: teens who find investing scary, backed by a real app. |
 | Technological Implementation | How thoroughly and skilfully was Kiro used? | Good and honest: steering, 4 hooks, a reviewed requirements-first spec with 19 properties that found real bugs, a Quick Spec for the map, and a Quick Spec for the boss battle's rules. Weaker than a team that lived in Kiro from day one, because the game came first. |
-| Design | Complete, coherent, polished product? | Strong: five full rooms, a 3D title screen of the house, gilt and bone UI, clue games, boss battles with health bars, dressed cutscenes with ghost cameos, a clue arrow on phones, the mansion map, an end card with a recap, score and a share picture. Covered by 55 unit and property tests and 63 browser checks. |
+| Design | Complete, coherent, polished product? | Strong: five full rooms, a 3D title screen of the house, gilt and bone UI, clue games, boss battles with health bars, dressed cutscenes with ghost cameos, a clue arrow on phones, the mansion map, an end card with a recap, score and a share picture. Covered by 55 unit and property tests and 64 browser checks. |
 | Innovation | Novel concept, unusual tech or resources? | Strong: 3D-as-pixel-art renderer, lessons as ghost stories. |
 | Presentation | Does the video show it working end to end and tell the story? | The 2:25 cut opens on an in-engine cinematic of the house, then real gameplay: clue games, a boss battle, every room, the end card and a phone. Upload it. Your own voice on it would make it stronger. |
 
@@ -50,7 +51,9 @@ Kiro's credits renewed on December 1; the boss-battle spec used 5.4 of them. One
 
 1. **MCP playtest.** `kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "Add the Playwright MCP server to .kiro/settings/mcp.json (npx -y @playwright/mcp@0.0.85 --browser chrome --headless --isolated). Start npm run dev in the background, open http://localhost:5173 and play the Foyer as a first-time player: read the title and intro, find one clue, watch its movie, and open the map with M. Report in docs/kiro-playtest.md anything confusing, slow or broken, with what you saw. Do not change any code."`
 2. **Fix what it finds with a Bugfix Spec**, in spec mode, if the playtest found something real. Commit each step.
-3. **Write it up** in the MCP line of "How Kiro was used" in `docs/devpost.md`, the same day.
+3. **Write it up** as a new paragraph in "How Kiro was used" in `docs/devpost.md`, the same day.
+
+Claude Code already ran its own first-time playtest on December 2 (desktop, upright phone, sideways phone) and a pass through all five rooms, and fixed the six small-screen problems they found, so a Kiro playtest would be a second pair of eyes, not the first.
 
 Credits: November used about 48 of 50 (hooks 2.3, the property-tests spec 28.9, the mansion-map spec 16.8). December so far: 5.4 (the boss-battle spec). Resuming a long Kiro session costs much more than starting a fresh one, so start fresh.
 

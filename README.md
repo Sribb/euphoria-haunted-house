@@ -7,7 +7,7 @@
 [![Kiroween 2026](https://img.shields.io/badge/Kiroween-2026-D63A3A?style=for-the-badge)](https://kiroween.devpost.com)
 
 [![Built with Kiro](https://img.shields.io/badge/built%20with-Kiro-5B2BB5)](docs/kiro-log.md)
-[![Tests](https://img.shields.io/badge/tests-55%20unit%20%C2%B7%2063%20in%20the%20browser-3BB273)](#run-it-locally)
+[![Tests](https://img.shields.io/badge/tests-55%20unit%20%C2%B7%2064%20in%20the%20browser-3BB273)](#run-it-locally)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6)
 ![three.js](https://img.shields.io/badge/three.js-0.187-black)
 [![MIT license](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
@@ -23,7 +23,7 @@ A haunted 3D pixel-art house you explore with a lantern. Every room is a real in
 ## How a room plays
 
 1. **Explore.** Walk the dark room with your lantern. Moonlight falls through the windows and jack-o'-lanterns flicker.
-2. **Find three clues.** Each glowing wisp marks something the ghost left behind, and each one lights one of the room's three candles. One plays a short fullscreen pixel movie of the lesson's story. The others are quick clue games built from the lesson's own practice steps: throw its true-or-false statements into the right cauldron before they land, or pick its items in order, first to last. A miss shows the right answer and costs nothing.
+2. **Find three clues.** Each glowing wisp marks something the ghost left behind, and each one lights one of the room's three candles. One plays a short fullscreen pixel movie of the lesson's story (the Clock Tower has two). The others are quick clue games built from the lesson's own practice steps: throw its true-or-false statements into the right cauldron before they land, or pick its items in order, first to last. A miss shows the right answer and costs nothing.
 3. **Battle the ghost.** With all three candles lit, the ghost fights back in a turn-based boss battle. You and the ghost each have a health bar. Each turn it attacks with a question from the lesson ("The Miser used Locked Drawer!") and your answers are your moves. A right answer is a hit. A wrong one hits your lantern, the ghost lunges and the room dims, and the ghost explains why before the question comes back. If your lantern goes out, Atlas relights it: nobody loses for good.
 4. **Set it free.** The ghost thanks you and rises away, warm light fills the room, and the door to the next room unseals.
 
@@ -70,14 +70,14 @@ The Costume Contest asks for spooky design that improves the app. Every haunted 
 npm install
 npm run dev        # then open http://localhost:5173
 npm run build      # typecheck and production build
-npm test           # typecheck, 55 unit and property tests, then 63 checks in a real browser (needs Google Chrome)
+npm test           # typecheck, 55 unit and property tests, then 64 checks in a real browser (needs Google Chrome)
 npm run test:unit  # only the property tests (Vitest and fast-check)
 npm run check:lessons  # checks every question and clue game still points at real lesson text
 ```
 
 The property tests in `tests/unit/` throw thousands of generated inputs at the game's rules: the sprite mesher covers exactly the drawn pixels, `shade()` never changes a sprite's shape, a corrupted save always starts fresh, every missed question comes back, the player never walks into a wall, the camera snap never drifts more than half a pixel, every boss battle ends with the lantern never left at zero, and every clue game's statements and items are the lesson's own, in the lesson's order.
 
-The browser test frees every ghost, walks through every door to the end card, plays both kinds of clue game and a full boss battle (with a knocked-out lantern), reloads mid-house to check the save, taps through an encounter on a phone-sized touch screen, and checks the clue arrow, the "More below" cue on small phones, that the how-to-play card, the sort game and the battle each fit a phone held sideways, the ghost's lunge and reduced motion.
+The browser test frees every ghost, walks through every door to the end card, plays both kinds of clue game and a full boss battle (with a knocked-out lantern), reloads mid-house to check the save, taps through an encounter on a phone-sized touch screen, and checks the clue arrow, the "More below" cue on small phones, that the how-to-play card, the clue games and the battle each fit a phone held sideways, the ghost's lunge and reduced motion.
 
 <img src="docs/media/phone.gif" alt="The game on a phone: the Foyer with the touch controls, then the sort game played by tapping the cauldrons" width="220" align="right">
 
@@ -125,7 +125,7 @@ On November 28, 2026, Kiro was brought in. Kiro CLI 3.7.0 ran headless, and Clau
 - **The `property-tests` spec** in `.kiro/specs/property-tests/`: requirements, design and tasks, then 19 property tests with Vitest and fast-check. Its Findings list the bugs the properties found and how they were fixed.
 - **The `mansion-map` spec** in `.kiro/specs/mansion-map/`: a Quick Spec, then `mapState()` and 7 more property tests. Kiro's free credits ran out at the end of that build, so the map's drawing and browser checks were finished in review; its `tasks.md` says who did each task.
 
-On December 2, 2026, after Kiro's free credits renewed, Kiro wrote the **`boss-battle` spec** in `.kiro/specs/boss-battle/`: a Quick Spec, then `src/game/battle.ts` (health for the ghost and your lantern, the relight, first-try tracking, input checks) on the existing question queue, and 12 property tests. It caught and fixed a wrong guard in one of its own properties. Claude Code built the battle screen, the clue games, the house from outside and the shorter rooms around it that day. A first-time playtest that evening, on a desktop, an upright phone and a phone on its side, found four layout problems on small screens (the how-to-play card opening at its bottom, the sort game's Continue below the screen, your health plate covering the sound button, and the battle camera cropping the ghost's hat on an upright phone). All four are fixed, and the sideways phone has browser checks of its own.
+On December 2, 2026, after Kiro's free credits renewed, Kiro wrote the **`boss-battle` spec** in `.kiro/specs/boss-battle/`: a Quick Spec, then `src/game/battle.ts` (health for the ghost and your lantern, the relight, first-try tracking, input checks) on the existing question queue, and 12 property tests. It caught and fixed a wrong guard in one of its own properties. Claude Code built the battle screen, the clue games, the house from outside and the shorter rooms around it that day. A first-time playtest that evening, on a desktop, an upright phone and a phone on its side, found four layout problems on small screens (the how-to-play card opening at its bottom, the sort game's Continue below the screen, your health plate covering the sound button, and the battle camera cropping the ghost's hat on an upright phone). A second pass through all five rooms found two more: the four-item order games ran off a sideways phone, and the Clockmaker's long name ran into your plate. All six are fixed, and the sideways phone has browser checks of its own.
 
 Every Kiro run, with its prompt, its credits, what came back and what review changed, is in [`docs/kiro-log.md`](docs/kiro-log.md).
 
