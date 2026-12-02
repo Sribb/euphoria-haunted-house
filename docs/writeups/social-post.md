@@ -17,7 +17,7 @@ It changed how I build because: [YOUR CALL. True option: writing "a save can be 
 Play it: https://euphoria-haunted-house.vercel.app
 ```
 
-Attach the 35-second vertical clip (1080x1920, captions burned in, starts with the hashtag on screen): `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-short.mp4`.
+Attach the 28-second vertical clip (1080x1920, captions burned in, starts with the hashtag on screen; it shows the house, a clue game and a boss battle): `~/Organized/Projects/euphoria-haunted-video/euphoria-haunted-house-short.mp4`.
 
 ## Version for LinkedIn
 
