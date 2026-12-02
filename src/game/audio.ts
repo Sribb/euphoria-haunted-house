@@ -130,6 +130,12 @@ export class Sound {
     this.hiss(0.5, 400, 0.18, 0, 2400);
     [523, 659, 784].forEach((f, i) => this.tone(f, 0.5, "triangle", 0.06, 0.15 + i * 0.07));
   }
+  /** Thunder for the lightning over the house: a crack, then a long low rumble. */
+  thunder() {
+    this.hiss(0.3, 2600, 0.14, 0, 500);
+    this.hiss(2.8, 180, 0.32, 0.06, 50);
+    this.tone(49, 2.4, "sawtooth", 0.05, 0.1, 31);
+  }
   boo() { this.tone(180, 0.7, "sawtooth", 0.06, 0, 90); this.hiss(0.6, 700, 0.06, 0, 200); }
   /** One rising note per candle as the freed ghost's room brightens (step 0, 1, 2). */
   chime(step: number) { this.tone([784, 988, 1175][step % 3], 0.5, "triangle", 0.05); }

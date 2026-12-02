@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Haunted House: the opening shot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Jacquard+24&family=Jersey+10&family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #07050c; overflow: hidden; }
+      #view { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+      #fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+      .line { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; transition: opacity 600ms; margin: 0; }
+      .line.on { opacity: 1; }
+      #kicker { top: 14%; font: 400 22px/1 "Press Start 2P", monospace; color: #e89a2e; letter-spacing: 2px; text-shadow: 0 4px 0 #0b0714; }
+      #rooms { bottom: 9%; font: 400 64px/1 "Jersey 10", monospace; color: #ffd47a; text-shadow: 4px 0 0 #0b0714, -4px 0 0 #0b0714, 0 4px 0 #0b0714, 0 -4px 0 #0b0714; }
+      #title { top: 50%; transform: translateY(-50%); }
+      #title p { margin: 0; }
+      #title .k { font: 400 22px/1 "Press Start 2P", monospace; color: #9c95ae; margin-bottom: 28px; letter-spacing: 2px; }
+      #title h1 { margin: 0; font: 400 190px/0.92 "Jacquard 24", "Jacquard 12", serif; color: #ffd47a; text-shadow: 0 10px 0 #5c2496, 0 0 60px rgba(232, 154, 46, 0.35); }
+      #title .s { margin-top: 36px; font: 400 54px/1 "Jersey 10", monospace; color: #e6e1d3; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="fade"></div>
+    <p class="line" id="kicker">EUPHORIA PRESENTS</p>
+    <p class="line" id="rooms"></p>
+    <div class="line" id="title">
+      <p class="k">EUPHORIA PRESENTS</p>
+      <h1>Haunted House</h1>
+      <p class="s">Every room is a lesson. Every ghost is a boss fight.</p>
+    </div>
+    <script type="module" src="/src/intro.ts"></script>
+  </body>
+</html>

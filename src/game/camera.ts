@@ -38,6 +38,14 @@ export class FollowCamera {
     camera.rotation.set(-Math.atan2(SIN_P, COS_P), 0, 0);
   }
 
+  /** Back to the room view after something else (the title's house) has moved the camera. */
+  reset() {
+    this.camera.up.set(0, 1, 0);
+    this.camera.rotation.set(-Math.atan2(SIN_P, COS_P), 0, 0);
+    this.camera.zoom = this.zoom;
+    this.camera.updateProjectionMatrix();
+  }
+
   jumpTo(p: THREE.Vector3) {
     this.focus.copy(p);
     this.target.copy(p);

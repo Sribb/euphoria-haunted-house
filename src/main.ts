@@ -7,6 +7,7 @@ import { GhostKick, wait } from "./game/juice";
 import { takeaways } from "./game/lesson";
 import { SCENE_PALETTE, UNIT_PX } from "./game/look";
 import { Particles } from "./game/particles";
+import { buildExterior, frameExterior } from "./game/exterior";
 import { createPipeline } from "./game/pipeline";
 import { Player, type Blocker } from "./game/player";
 import type { Clue, Room, RoomScript } from "./game/room";
@@ -47,6 +48,8 @@ const games = new GamePlayer(reducedMotion);
 const battle = new BattleScreen(ui);
 const cam = new FollowCamera(pipeline.camera, { x0: -8.6, x1: 8.6, u0: -3.3, u1: 7.9 });
 const pointer = new CluePointer(document.getElementById("stage")!);
+/** The title's backdrop: the house from outside, one window lit for every ghost already set free. */
+const house = buildExterior();
 
 // ---- the current room (replaced on every walk through a door)
 type Phase = "title" | "explore" | "battle" | "moving" | "end";
@@ -105,6 +108,8 @@ const resize = () => {
   viewW = w;
   viewH = h;
   pipeline.resize(w, h);
+  // the moon hangs clear of the title card: beside it on a wide screen (cards.css), above it otherwise
+  house.sky(w, h, innerWidth >= 1100 && innerHeight >= 600 ? 0.56 : 0.2);
   canvas.style.width = `${w * scale}px`;
   canvas.style.height = `${h * scale}px`;
 };
@@ -321,7 +326,7 @@ const leaveRoom = async () => {
 };
 
 // ---- title, intro, sound, touch action (ui/title.ts), and Play from the start
-const title = wireTitle(ui, sound, input, () => { phase = "explore"; });
+const title = wireTitle(ui, sound, input, () => { phase = "explore"; cam.reset(); });
 // the mansion map (M or the HUD's Map button) pauses the room while it is open
 wireMap(ROOMS, ui, input, () => phase === "explore" && !ui.busy, () => ({ index: roomIndex, lit, freed }), (o) => (o ? sound.open() : sound.blip()));
 document.getElementById("restart")!.addEventListener("click", () => {
@@ -330,6 +335,7 @@ document.getElementById("restart")!.addEventListener("click", () => {
 });
 player.onStep = () => sound.step();
 load();
+house.setLit(roomIndex + (freed ? 1 : 0));
 title.ready();
 
 // ---- the frame loop
@@ -427,7 +433,15 @@ const frame = (now: number) => {
     pointer.hide();
   }
 
-  pipeline.render(room.scene);
+  if (phase === "title") {
+    // the house from outside, slowly circling, with a flash of lightning now and then
+    // (on a wide screen the card stands left, so the house is framed to the right of it; see cards.css)
+    const wide = innerWidth >= 1100 && innerHeight >= 600;
+    frameExterior(pipeline.camera, reducedMotion ? -0.35 : -0.35 + 0.3 * Math.sin(t * 0.12), 0.3, wide ? 0.7 : Math.min(0.8, viewW / UNIT_PX / 15), new THREE.Vector3(wide ? -6.5 : 0, 4.5, 0));
+    if (!reducedMotion && t % 13 < dt) flash(0.55, "#DCC8FF");
+    house.update(dt, t, pipeline.camera, reducedMotion);
+    pipeline.render(house.scene);
+  } else pipeline.render(room.scene);
   requestAnimationFrame(frame);
 };
 requestAnimationFrame(frame);
