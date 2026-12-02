@@ -56,7 +56,7 @@
   animation: open 160ms steps(4) backwards;
 }
 /* the ghost's attack, called like an old handheld battle: "THE MISER USED LOCKED DRAWER!" */
-#battle .attack { flex: none; margin: 0 0 10px; font: 8px/1.5 "Press Start 2P", monospace; text-transform: uppercase; color: var(--blood-light); }
+#battle .attack { flex: none; margin: 0 0 10px; font: 12px/1.5 "Press Start 2P", monospace; text-transform: uppercase; color: var(--blood-light); text-shadow: var(--text-outline); }
 #battle .question { flex: none; margin: 0 0 12px; font-size: var(--t-body); line-height: 1.08; }
 
 /* Answers. --a is the answer art's pixel size (1px on phones). The frame is drawn 13 art pixels wide, but
@@ -146,7 +146,7 @@
   #battle .hp .bar { width: calc(48 * var(--s)); }
   #battle .hero { right: 8px; bottom: calc(8px + var(--panel-h, 220px) + 8px); padding: 4px 8px 8px; gap: 8px; }
   #battle .hero .who { font-size: 26px; }
-  #battle .attack { margin-bottom: 6px; }
+  #battle .attack { margin-bottom: 6px; font-size: 9px; }
   #battle .panel { --cap: 64vh; width: calc(100% - 16px); bottom: 8px; padding: var(--s) var(--s); }
   #battle .question { margin-bottom: 8px; }
   #battle .options { grid-template-columns: 1fr; gap: 6px 16px; margin-bottom: 6px; }
@@ -162,8 +162,11 @@
   #battle .foe { top: 4px; flex-direction: row; align-items: center; }
   #battle .foe .hp { margin-left: 0; }
   #battle .hero { top: 4px; right: 72px; bottom: auto; flex-direction: row; align-items: center; padding: 4px 8px; }
+  #battle .name .the { display: none; }
+  #battle .hp .bar { width: calc(48 * var(--s)); }
+  #stage.battle #mute { width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
   #battle .hero .who { font-size: 24px; }
-  #battle .attack { margin-bottom: 4px; }
+  #battle .attack { margin-bottom: 4px; font-size: 8px; }
   #battle .panel { --cap: calc(100vh - 80px); bottom: 6px; padding: 0 calc(2 * var(--s)); border-width: 16px; border-image-width: 16px; }
   #battle .question { font-size: var(--t-small); margin-bottom: 6px; }
   #battle .options { margin-bottom: 4px; }

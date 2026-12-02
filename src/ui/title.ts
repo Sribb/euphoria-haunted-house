@@ -37,7 +37,8 @@ export const wireTitle = (ui: UI, sound: Sound, input: Input, onBegin: () => voi
     try { seen = localStorage.getItem(INTRO_KEY) === "1"; } catch { /* storage blocked: show the intro */ }
     if (seen) return begin();
     intro.hidden = false;
-    (document.getElementById("begin") as HTMLButtonElement).focus();
+    (document.getElementById("begin") as HTMLButtonElement).focus({ preventScroll: true });
+    intro.scrollTop = 0;
   };
   const startBtn = document.getElementById("start") as HTMLButtonElement;
   startBtn.addEventListener("click", start);

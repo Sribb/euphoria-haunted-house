@@ -156,7 +156,18 @@
   .card h1 br, .card h2 br { display: none; }
   .divider { width: 192px; height: 18px; margin: 4px auto; background-size: 192px 100%; }
   .card .sub { font-size: var(--t-small); margin-bottom: 8px; }
+  /* the intro: the three steps side by side without their pictures, and the controls hint dropped (the title
+     card showed it), so the whole card and its button fit */
+  #intro { width: min(860px, calc(100% - 12px)); }
+  #intro .kicker { margin-bottom: 2px; }
+  #intro h2 { font-size: 30px; }
+  #intro .guide { margin-bottom: 6px; font-size: var(--t-tiny); }
+  #intro .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  #intro .steps li { align-items: flex-start; gap: 6px; padding: 4px 6px 6px; font-size: var(--t-tiny); }
+  #intro .icon, #intro .hint { display: none; }
 }
+/* the shortest phones on their side: Atlas's welcome goes too, so Start exploring stays on screen */
+@media (max-height: 400px) { #intro .guide { display: none; } }
 /* what the Share button just did ("Image saved, and a line with the link is copied.") */
 #end .said { margin: 4px 0 0; min-height: 1em; font-size: var(--t-small); line-height: 1; color: var(--muted); }
 #end .said:empty { display: none; }

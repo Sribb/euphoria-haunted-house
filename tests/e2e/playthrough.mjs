@@ -7,6 +7,7 @@
 // so it skips the clue movies; the clue games and the boss battle have checks of their own. Needs Google Chrome installed. Run: npm run test:e2e
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
+import { shortScreens } from "./short-screens.mjs";
 
 const server = await createServer({ logLevel: "error", server: { host: "127.0.0.1", port: 5199 } });
 await server.listen();
@@ -461,6 +462,7 @@ try {
   await mansionMap();
   await rotateMidQuestion();
   await scrollCue();
+  await shortScreens(browser, base, check);
   await touchSafety();
   await cluePointer();
   await lunge(false);

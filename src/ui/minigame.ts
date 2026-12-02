@@ -85,6 +85,7 @@ export class GamePlayer {
   /** The sort game: each statement falls toward the cauldrons; throw it left (True) or right (False). */
   private async sort(game: SortGame, hooks: GameHooks): Promise<GameResult> {
     const round = new SortRound(game.items);
+    this.board.className = "board";
     this.board.innerHTML = `
       <div class="sky"><div class="stmt"><span></span></div></div>
       <div class="pots">
@@ -165,6 +166,7 @@ export class GamePlayer {
   private async order(game: OrderGame, hooks: GameHooks): Promise<GameResult> {
     const round = new OrderRound(game.items.length);
     const dealt = deal(game.items.length);
+    this.board.className = "board";
     this.board.innerHTML = `
       <ol class="slots"></ol>
       <div class="pile" role="group" aria-label="Pick the next one"></div>`;
@@ -239,6 +241,7 @@ export class GamePlayer {
         b.addEventListener("pointerenter", () => { sel = k; mark(); });
       });
     });
+    this.board.classList.add("done");
     this.said.className = "said";
     this.said.textContent = round.slips === 0 ? "In order, first try. The candle catches." : `In order, with ${round.slips} ${round.slips === 1 ? "slip" : "slips"}. The candle catches.`;
     const right = Math.max(0, game.items.length - round.slips);

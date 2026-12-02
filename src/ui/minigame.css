@@ -51,6 +51,8 @@
 @keyframes splash { 25% { transform: translateY(calc(-3 * var(--s))) scale(1.04); } 50% { transform: translateY(var(--s)); } }
 
 /* ---- order: the numbered slots, first to last, and the pile to pick from */
+#game .board.done:has(.slots) { grid-template-columns: minmax(0, 460px); justify-content: center; }
+#game .board.done .pile { display: none; }
 #game .board:has(.slots) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; text-align: left; }
 #game .slots { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(2 * var(--s)); }
 #game .slots li {
@@ -94,10 +96,17 @@
   #game .arena { gap: var(--s); padding: var(--s) calc(3 * var(--s)); border-width: 16px; border-image-width: 16px; }
   #game h2 { font-size: 30px; }
   #game .how { font-size: var(--t-tiny); }
-  #game .sky { height: 140px; }
   #game .pot .art svg { width: 48px; height: 34px; }
   #game .slots li, #game .pile button { min-height: 40px; }
   #game .slots .t, #game .pile button { font-size: var(--t-tiny); }
+  #game .kicker { display: none; }
+  #game .how { max-width: none; }
+  #game .sky { height: 120px; }
+  #game .board:has(.sky) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+  #game .board .pots { display: contents; }
+  #game .pot { min-width: 0; padding: 0 4px; }
+  #game .pot[data-bin="0"] { order: -1; }
+  #game .pips { min-height: 24px; }
 }
 /* a finger has no arrow keys */
 @media (pointer: coarse) { #game .pot i { display: none; } }

@@ -203,11 +203,12 @@ const encounter = async () => {
   cam.shake(0.45);
   await ui.wipe(true);
   // the face-off, framed like a handheld monster battle: the ghost up and to the right, you down and to the
-  // left with your back to the camera, each clear of their plate and of the move box
+  // left with your back to the camera, each clear of their plate and of the move box. On a phone held upright the
+  // move box is taller, so the camera stands back a little to keep the ghost's hat in view.
   player.position.set(ghost.position.x - 1.5, 0, ghost.position.z + 2.1);
   player.velocity.set(0, 0);
   player.face("up");
-  cam.zoom = 2;
+  cam.zoom = innerWidth < innerHeight ? 1.6 : 2;
   cam.jumpTo(ghost.position.clone().add(new THREE.Vector3(-0.75, 0, 0.95)));
   flash(0.9, "#FFFBEF");
   await ui.wipe(false);
