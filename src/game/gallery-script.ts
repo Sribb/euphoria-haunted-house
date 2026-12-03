@@ -1,7 +1,7 @@
 import story from "../../content/euphoria/if4-story.json";
 import { duchessCalm, duchessFreed, duchessRestless } from "../art/duchess";
 import { buildGallery } from "./gallery";
-import { choiceQuestion } from "./lesson";
+import { battleQuestion } from "./lesson";
 import { orderGame, sortGame } from "./minigames";
 import { movieKit } from "./movies";
 import type { RoomScript } from "./room";
@@ -45,5 +45,16 @@ export const GALLERY: RoomScript = {
     wrong: ["How vulgar. No.", "Wrong, darling.", "No. Look again."],
   },
   attacks: ["Auction Hammer", "Cold Shoulder"],
-  questions: [choiceQuestion(4, "microCheck"), choiceQuestion(4, "quiz")],
+  questions: [
+    battleQuestion(4, "microCheck", 0, {
+      prompt: "Your bond pays 5% on $1,000. Then the company's stock triples. What happens to your bond?",
+      options: ["It triples too", "Nothing. It still pays $50 a year, then $1,000.", "You get a share of stock for each bond", "It turns into stock"],
+      why: "A bond is a loan with a fixed return. The stockholders get the upside. You get $50 a year and your $1,000 back.",
+    }),
+    battleQuestion(4, "quiz", 0, {
+      prompt: "In 2008, stocks fell 38.5% and Treasury bonds gained 25.9%. What happened to a 60% stock, 40% bond mix?",
+      options: ["Lost about 38%, the same as stocks", "Lost about 13%. The bonds softened the blow.", "Broke even", "Made money"],
+      why: "60% of a 38.5% loss plus 40% of a 25.9% gain is a loss of about 13%. The bonds cut the damage to about a third.",
+    }),
+  ],
 };

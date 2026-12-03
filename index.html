@@ -52,6 +52,11 @@
       <div id="prompt" hidden><kbd>E</kbd><span></span></div>
       <button id="act" type="button" hidden>Examine</button>
       <div id="toast" role="status" aria-live="polite"></div>
+      <div id="coach" hidden>
+        <span class="mark" data-icon="atlas" aria-hidden="true"></span>
+        <p role="status" aria-live="polite"><span class="count"></span><span class="line"></span></p>
+        <button type="button" class="skip">Skip</button>
+      </div>
       <div id="stick-hint" aria-hidden="true"><i></i><span>Drag here to move</span></div>
       <!-- each full line of dialog and feedback is announced here once; the typed text itself is hidden from screen readers -->
       <p id="say" class="sr-only" aria-live="polite"></p>

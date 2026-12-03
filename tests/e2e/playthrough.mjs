@@ -8,6 +8,7 @@
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import { shortScreens } from "./short-screens.mjs";
+import { entered, firstVisit } from "./first-visit.mjs";
 
 const server = await createServer({ logLevel: "error", server: { host: "127.0.0.1", port: 5199 } });
 await server.listen();
@@ -36,7 +37,7 @@ const start = async (page, tap = false) => {
   await page.reload({ waitUntil: "load" });
   await page.waitForSelector("#start:not([disabled])", { timeout: 15000 });
   await press("#start");
-  await page.waitForTimeout(300);
+  await entered(page);
   if (await page.isVisible("#intro")) await press("#begin");
 };
 
@@ -125,7 +126,7 @@ const touchSafety = async () => {
     await page.reload({ waitUntil: "load" });
     await page.waitForSelector("#start:not([disabled])", { timeout: 15000 });
     await page.tap("#start");
-    await page.waitForTimeout(300);
+    await entered(page);
   }
   check(stray === 0, `on a phone, tapping through the ghost's intro never picks an answer (${stray} of 3 runs did)`);
   await ctx.close();
@@ -407,7 +408,8 @@ const mansionMap = async () => {
     await p.reload({ waitUntil: "load" });
     await p.waitForSelector("#start:not([disabled])", { timeout: 15000 });
     await (touch ? p.tap("#start") : p.click("#start"));
-    await p.waitForTimeout(500);
+    await entered(p);
+    await p.waitForTimeout(200);
     if (touch) await p.tap("#map-btn"); else await p.keyboard.press("KeyM");
     await p.waitForTimeout(250);
     return { c, p };
@@ -463,6 +465,7 @@ try {
   await rotateMidQuestion();
   await scrollCue();
   await shortScreens(browser, base, check);
+  await firstVisit(browser, base, check);
   await touchSafety();
   await cluePointer();
   await lunge(false);

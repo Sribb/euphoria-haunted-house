@@ -81,7 +81,10 @@ export class UI {
     const t = $("#toast");
     // just under the HUD, however tall it is on this screen, so the toast never covers the goal line
     const hud = $("#hud .status").getBoundingClientRect();
-    t.style.top = `${hud.height ? Math.round(hud.bottom) + 8 : 24}px`;
+    // and under the tutorial banner while it shows (src/ui/coach.ts)
+    const coach = $("#coach");
+    const below = !coach.hidden ? coach.getBoundingClientRect().bottom : hud.height ? hud.bottom : 16;
+    t.style.top = `${Math.round(below) + 8}px`;
     t.textContent = text;
     t.classList.add("on");
     clearTimeout(this.toastTimer);

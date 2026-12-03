@@ -1,7 +1,7 @@
 import story from "../../content/euphoria/if2-story.json";
 import { gamblerCalm, gamblerFreed, gamblerRestless } from "../art/gambler";
 import { buildCellar } from "./cellar";
-import { choiceQuestion } from "./lesson";
+import { battleQuestion } from "./lesson";
 import { orderGame, sortGame } from "./minigames";
 import { movieKit } from "./movies";
 import type { RoomScript } from "./room";
@@ -44,5 +44,16 @@ export const CELLAR: RoomScript = {
     wrong: ["Bust!", "Bad bet.", "The house wins."],
   },
   attacks: ["Double or Nothing", "All In"],
-  questions: [choiceQuestion(2, "microCheck"), choiceQuestion(2, "quiz")],
+  questions: [
+    battleQuestion(2, "microCheck", 0, {
+      prompt: "In a crash, one tech stock falls 75%. An index fund falls 30%. Why the gap?",
+      options: ["Luck. The stock could just as well have won.", "One stock is all one risk. The fund spreads it out.", "Tech stocks always lose.", "Index funds can never lose money."],
+      why: "One company can sink you. An index fund spreads your money over hundreds of companies, so no single failure is a disaster.",
+    }),
+    battleQuestion(2, "quiz", 0, {
+      prompt: "In 2008, a 90% stock portfolio fell 45%. A 40% stock portfolio fell 20%. Who had more ten years later?",
+      options: ["The 40% one. Losing less left more to grow.", "The 90% one. Stocks recovered and kept climbing.", "Both ended up the same.", "Neither. A 45% drop never comes back."],
+      why: "Stocks were back above their old high by 2013 and kept climbing. Over ten years, the bigger stock share pulled ahead.",
+    }),
+  ],
 };

@@ -16,7 +16,8 @@ export const shortScreens = async (browser, base, check) => {
   await page.reload({ waitUntil: "load" });
   await page.waitForSelector("#start:not([disabled])", { timeout: 15000 });
   await page.tap("#start");
-  await page.waitForTimeout(400);
+  await page.waitForSelector("#intro:not([hidden])", { timeout: 8000 });
+  await page.waitForTimeout(150);
   const top = await page.evaluate(() => document.getElementById("intro").scrollTop);
   check(top === 0 && (await box("#intro h2")).top >= 0 && (await box("#begin")).bottom <= vp.height, "on a phone on its side, the intro opens at its top with Start exploring on screen");
   await page.tap("#begin");

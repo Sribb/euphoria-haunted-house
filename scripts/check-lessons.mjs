@@ -2,15 +2,19 @@
  * check-lessons.mjs
  *
  * What it checks (and why):
- *   The product rule is that every question, answer option, and correct-answer index
- *   the ghosts ask must come word-for-word from Euphoria's lesson JSON, never typed
- *   by hand in a room script. This script statically verifies that for every
- *   choiceQuestion() and trueFalseQuestion() call in the five *-script.ts files:
+ *   The product rule is that every question the ghosts ask is a real question from
+ *   Euphoria's lesson JSON, and its correct answer is always the lesson's own. A room may
+ *   word a question more briefly for the battle (battleQuestion), next to the room's code,
+ *   as the steering allows, but it must point at the lesson step it shortens. This script
+ *   statically verifies every choiceQuestion(), battleQuestion() and trueFalseQuestion()
+ *   call in the five *-script.ts files:
  *
- *   choiceQuestion(n, type, nth):
+ *   choiceQuestion(n, type, nth) and battleQuestion(n, type, nth, {...}):
  *     - lesson n exists in investing-fundamentals-1-5.json
  *     - the nth step of that type exists
  *     - the step's correct index is within its options array
+ *     - battleQuestion only: the short version has as many options as the lesson step,
+ *       so the lesson's correct index still points at the same answer
  *
  *   trueFalseQuestion(n, startsWith, ...):
  *     - lesson n exists
@@ -64,8 +68,8 @@ const SCRIPT_FILES = [
 
 // ── Regexes to extract calls ───────────────────────────────────────────────
 
-// choiceQuestion(n, "type") or choiceQuestion(n, "type", nth)
-const CHOICE_RE = /choiceQuestion\(\s*(\d+)\s*,\s*"(microCheck|quiz)"\s*(?:,\s*(\d+)\s*)?\)/g;
+// choiceQuestion(n, "type"), choiceQuestion(n, "type", nth) or battleQuestion(n, "type", nth, { ... })
+const CHOICE_RE = /(choiceQuestion|battleQuestion)\(\s*(\d+)\s*,\s*"(microCheck|quiz)"\s*(?:,\s*(\d+)\s*)?[,)]/g;
 
 // trueFalseQuestion(n, "startsWith", ...)
 // The prefix is the second argument (a string literal).
@@ -76,7 +80,7 @@ const SORT_RE = /sortGame\(\s*(\d+)\s*,\s*\[([^\]]*)\]/g;
 const ORDER_RE = /orderGame\(\s*(\d+)\s*,\s*\[([^\]]*)\]/g;
 
 // Detect hand-typed strings as first argument (a string where a number is expected)
-const BAD_CHOICE_RE = /choiceQuestion\(\s*"/g;
+const BAD_CHOICE_RE = /(?:choiceQuestion|battleQuestion)\(\s*"/g;
 const BAD_TF_RE = /trueFalseQuestion\(\s*"/g;
 
 // ── Run checks ─────────────────────────────────────────────────────────────
@@ -117,29 +121,37 @@ for (const rel of SCRIPT_FILES) {
   let m;
   while ((m = CHOICE_RE.exec(src)) !== null) {
     const line = lineOf(src, m.index);
-    const n = parseInt(m[1], 10);
-    const type = m[2];
-    const nth = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+    const fn = m[1];
+    const n = parseInt(m[2], 10);
+    const type = m[3];
+    const nth = m[4] !== undefined ? parseInt(m[4], 10) : 0;
 
     const lsn = getLesson(n);
     if (!lsn) {
-      fail(rel, line, `choiceQuestion: lesson ${n} does not exist (only ${lessons.length} lessons)`);
+      fail(rel, line, `${fn}: lesson ${n} does not exist (only ${lessons.length} lessons)`);
       continue;
     }
 
     const steps = stepsOfType(lsn, type);
     if (nth >= steps.length) {
-      fail(rel, line, `choiceQuestion: lesson ${n} has ${steps.length} step(s) of type "${type}", index ${nth} is out of range`);
+      fail(rel, line, `${fn}: lesson ${n} has ${steps.length} step(s) of type "${type}", index ${nth} is out of range`);
       continue;
     }
 
     const step = steps[nth];
     if (!Array.isArray(step.options) || step.options.length === 0) {
-      fail(rel, line, `choiceQuestion: lesson ${n} "${type}"[${nth}] has no options array`);
+      fail(rel, line, `${fn}: lesson ${n} "${type}"[${nth}] has no options array`);
       continue;
     }
     if (typeof step.correct !== "number" || step.correct < 0 || step.correct >= step.options.length) {
-      fail(rel, line, `choiceQuestion: lesson ${n} "${type}"[${nth}] correct index ${step.correct} is out of range (${step.options.length} options)`);
+      fail(rel, line, `${fn}: lesson ${n} "${type}"[${nth}] correct index ${step.correct} is out of range (${step.options.length} options)`);
+    }
+    if (fn === "battleQuestion") {
+      // the short options must line up one for one with the lesson's, or the lesson's correct index would point elsewhere
+      const rest = src.slice(m.index);
+      const list = /options:\s*\[([\s\S]*?)\],/.exec(rest);
+      const count = list ? [...list[1].matchAll(/"(?:[^"\\]|\\.)*"/g)].length : -1;
+      if (count !== step.options.length) fail(rel, line, `battleQuestion: lesson ${n} "${type}"[${nth}] has ${step.options.length} options, the short version has ${count}`);
     }
   }
 

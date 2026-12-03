@@ -41,14 +41,14 @@ button:disabled { cursor: inherit; }
 #view:focus { outline: none; }
 
 /* iron: a cold riveted rule for the HUD, the prompt, the toast and the sound button */
-#hud .status, #mute, #prompt, #toast {
+#hud .status, #mute, #prompt, #toast, #coach {
   border: calc(11 * var(--s)) solid transparent;
   border-image: url("../../assets/third-party/fantasy-ui-borders/haunted/frame-iron.png") 11 fill / calc(11 * var(--s)) stretch;
   background: none; box-shadow: none; image-rendering: pixelated;
 }
 /* Past its studs the iron rule is 3 art pixels thick, so content may sit 7 art pixels in from the edge.
    The frame is still drawn 11 wide; only the content box grows. */
-#hud .status, #prompt, #toast { border-width: calc(7 * var(--s)); }
+#hud .status, #prompt, #toast, #coach { border-width: calc(7 * var(--s)); }
 
 #hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 12px; align-items: flex-start; pointer-events: none; }
 #hud .status { display: flex; align-items: stretch; pointer-events: auto; max-width: min(640px, calc(100% - 190px)); padding: calc(2 * var(--s)) calc(3 * var(--s)); }
@@ -83,6 +83,15 @@ button:disabled { cursor: inherit; }
 /* the toast drops in below the HUD in three hard steps (ui.ts sets `top` from the HUD's real height) */
 #toast { position: absolute; left: 50%; top: 112px; width: max-content; max-width: calc(100% - 24px); padding: var(--s) calc(4 * var(--s)); font-size: var(--t-body); line-height: 1; text-align: center; color: var(--candle-light); pointer-events: none; visibility: hidden; transform: translate(-50%, calc(-6 * var(--s))); transition: transform 150ms steps(3), visibility 0s 150ms; }
 #toast.on { visibility: visible; transform: translate(-50%, 0); transition: transform 150ms steps(3); }
+
+/* the first room's tutorial: Atlas, which step this is, the one thing to do next, and Skip */
+#coach { position: absolute; left: 50%; top: 112px; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 0 calc(2 * var(--s)); animation: open 160ms steps(4) backwards; }
+#coach .mark svg { width: calc(18 * var(--s)); height: calc(18 * var(--s)); }
+#coach p { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#coach .count { font: 8px/1 "Press Start 2P", monospace; color: var(--muted); text-transform: uppercase; }
+#coach .line { font-size: var(--t-small); line-height: 1.05; color: var(--ink-bright); }
+#coach .skip { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: var(--t-small); color: var(--muted); }
+#coach .skip:hover, #coach .skip:focus-visible { color: var(--candle-light); }
 
 /* dialog: a double rule (fog outside, violet inside), the speaker in a tab on the top rule */
 #dialog {
@@ -170,4 +179,5 @@ button:disabled { cursor: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .more { animation: none; }
   #letterbox div, #toast, #fade { transition: none; }
+  #coach { animation: none; }
 }

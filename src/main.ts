@@ -23,6 +23,8 @@ import { CluePointer } from "./ui/pointer";
 import { UI } from "./ui/ui";
 import { wireMap } from "./ui/map";
 import { wireTitle } from "./ui/title";
+import { Coach } from "./ui/coach";
+import { WalkIn, titleView } from "./game/walk-in";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SAVE_KEY = "euphoria-haunted-v2";
@@ -50,6 +52,8 @@ const cam = new FollowCamera(pipeline.camera, { x0: -8.6, x1: 8.6, u0: -3.3, u1:
 const pointer = new CluePointer(document.getElementById("stage")!);
 /** The title's backdrop: the house from outside, one window lit for every ghost already set free. */
 const house = buildExterior();
+const entrance = new WalkIn();
+const coach = new Coach(() => ui.focusGame());
 
 // ---- the current room (replaced on every walk through a door)
 type Phase = "title" | "explore" | "battle" | "moving" | "end";
@@ -327,7 +331,15 @@ const leaveRoom = async () => {
 };
 
 // ---- title, intro, sound, touch action (ui/title.ts), and Play from the start
-const title = wireTitle(ui, sound, input, () => { phase = "explore"; cam.reset(); });
+/** "Enter the house": the camera walks in through the front door (any key or tap skips), then the Foyer fades in. */
+const titleFrame = () => titleView(t, innerWidth >= 1100 && innerHeight >= 600, reducedMotion, viewW / UNIT_PX / 15);
+const walkInto = async () => {
+  await (reducedMotion ? ui.fade(1, 0) : entrance.start(titleFrame(), () => sound.open()));
+  phase = "moving";
+  cam.reset();
+  await ui.fade(0, 700);
+};
+const title = wireTitle(ui, sound, input, () => { phase = "explore"; cam.reset(); }, walkInto);
 // the mansion map (M or the HUD's Map button) pauses the room while it is open
 wireMap(ROOMS, ui, input, () => phase === "explore" && !ui.busy, () => ({ index: roomIndex, lit, freed }), (o) => (o ? sound.open() : sound.blip()));
 document.getElementById("restart")!.addEventListener("click", () => {
@@ -346,6 +358,7 @@ const projectToScreen = (p: THREE.Vector3) => {
   return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
 };
 
+const fadeEl = document.getElementById("fade")!;
 let last = performance.now();
 const frame = (now: number) => {
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -434,12 +447,15 @@ const frame = (now: number) => {
     pointer.hide();
   }
 
+  coach.update({ room: roomIndex, visible: phase === "explore" && !ui.busy, walked: player.position.distanceTo(room.spawn), lit, freed, touch: input.hasTouch, ghost: ghostName() });
   if (phase === "title") {
     // the house from outside, slowly circling, with a flash of lightning now and then
     // (on a wide screen the card stands left, so the house is framed to the right of it; see cards.css)
-    const wide = innerWidth >= 1100 && innerHeight >= 600;
-    frameExterior(pipeline.camera, reducedMotion ? -0.35 : -0.35 + 0.3 * Math.sin(t * 0.12), 0.3, wide ? 0.7 : Math.min(0.8, viewW / UNIT_PX / 15), new THREE.Vector3(wide ? -6.5 : 0, 4.5, 0));
-    if (!reducedMotion && t % 13 < dt) flash(0.55, "#DCC8FF");
+    // after "Enter the house", the walk in to the front door instead (src/game/walk-in.ts)
+    const w = entrance.active ? entrance.step(dt) : null;
+    const v = w ? w.view : titleFrame();
+    if (w) { house.openDoor(w.door); fadeEl.style.transitionDuration = "0ms"; fadeEl.style.opacity = String(w.dark); } else if (!reducedMotion && t % 13 < dt) flash(0.55, "#DCC8FF");
+    frameExterior(pipeline.camera, v.yaw, v.pitch, v.zoom, v.target);
     house.update(dt, t, pipeline.camera, reducedMotion);
     pipeline.render(house.scene);
   } else pipeline.render(room.scene);

@@ -1,7 +1,7 @@
 import story from "../../content/euphoria/if1-story.json";
 import { miserCalm, miserFreed, miserRestless } from "../art/miser";
 import { buildFoyer } from "./foyer";
-import { choiceQuestion } from "./lesson";
+import { battleQuestion } from "./lesson";
 import { orderGame, sortGame } from "./minigames";
 import { movieKit } from "./movies";
 import type { RoomScript } from "./room";
@@ -45,5 +45,16 @@ export const FOYER: RoomScript = {
     wrong: ["WRONG.", "No...", "Again!"],
   },
   attacks: ["Locked Drawer", "Penny Pinch"],
-  questions: [choiceQuestion(1, "microCheck"), choiceQuestion(1, "quiz")],
+  questions: [
+    battleQuestion(1, "microCheck", 0, {
+      prompt: "You buy a government bond. What have you actually done?",
+      options: ["Bought a piece of the government", "Lent money for fixed interest", "Bought a share of future taxes", "Bought a slice of the economy"],
+      why: "A bond is a loan. You get interest and your money back, and that is the most you can make.",
+    }),
+    battleQuestion(1, "quiz", 0, {
+      prompt: "You won't touch $10,000 for 20 years. Which choice is the risky one?",
+      options: ["An index fund, since it can drop 30% in a year", "A savings account, since inflation eats it", "Neither, since 20 years removes all risk", "Both, equally"],
+      why: "Over 20 years the roles flip. An index fund swings, but has never lost money over a stretch that long. Cash loses buying power every year.",
+    }),
+  ],
 };

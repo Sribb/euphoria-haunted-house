@@ -1,7 +1,7 @@
 import story from "../../content/euphoria/if3-story.json";
 import { clockmakerCalm, clockmakerFreed, clockmakerRestless } from "../art/clockmaker";
 import { buildClockTower } from "./clocktower";
-import { choiceQuestion } from "./lesson";
+import { battleQuestion } from "./lesson";
 import { sortGame } from "./minigames";
 import { movieKit, type Toggle } from "./movies";
 import type { RoomScript } from "./room";
@@ -45,5 +45,16 @@ export const CLOCK_TOWER: RoomScript = {
     wrong: ["Too late!", "Wrong. Time is wasting.", "No. Think again."],
   },
   attacks: ["Tomorrow, Tomorrow", "Rusty Gears"],
-  questions: [choiceQuestion(3, "microCheck"), choiceQuestion(3, "quiz")],
+  questions: [
+    battleQuestion(3, "microCheck", 0, {
+      prompt: "$10,000 at 10% a year doubles to $20,000 in about 7 years. About how much after 14?",
+      options: ["$30,000", "$40,000", "$35,000", "$25,000"],
+      why: "At 10%, money doubles about every 7 years. So the $20,000 doubles again, to about $40,000.",
+    }),
+    battleQuestion(3, "quiz", 0, {
+      prompt: "Twin A invests $400 a month from 22 to 32, then stops. Twin B invests $400 a month from 32 to 65. Who has more at 65?",
+      options: ["Twin B, who put in over three times as much", "Twin A, whose money had decades longer to grow", "Both end up the same", "Neither. Money stops growing when you stop adding."],
+      why: "Twin A put in $48,000 and Twin B put in $158,400, yet Twin A ends up ahead. Starting early beats putting in more.",
+    }),
+  ],
 };

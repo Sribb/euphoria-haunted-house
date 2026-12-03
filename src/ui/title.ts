@@ -11,9 +11,10 @@ const INTRO_KEY = "euphoria-haunted-intro-seen";
 
 /**
  * The way in: the title card, the how-to-play card (shown once), the sound button and the touch action
- * button. `onBegin` runs when play starts. Call `ready()` once the house has loaded.
+ * button. `walkIn` plays the walk through the front door after "Enter the house" and resolves once the Foyer
+ * is on screen; `onBegin` runs when play starts. Call `ready()` once the house has loaded.
  */
-export const wireTitle = (ui: UI, sound: Sound, input: Input, onBegin: () => void) => {
+export const wireTitle = (ui: UI, sound: Sound, input: Input, onBegin: () => void, walkIn: () => Promise<void>) => {
   const intro = document.getElementById("intro")!;
   // Atlas is Euphoria's mascot; his sprite ships with the lesson 2 story art. Every size is a whole multiple.
   const ICONS = { wisp: [wisp, 8], candle: [candleLit, 3], ghost: [miserRestless, 2], atlas: [story2.art.actors.atlas, 4] } as const;
@@ -30,9 +31,10 @@ export const wireTitle = (ui: UI, sound: Sound, input: Input, onBegin: () => voi
     ui.stickHint();
     ui.focusGame();
   };
-  const start = () => {
+  const start = async () => {
     sound.start();
     document.getElementById("title")!.hidden = true;
+    await walkIn();
     let seen = false;
     try { seen = localStorage.getItem(INTRO_KEY) === "1"; } catch { /* storage blocked: show the intro */ }
     if (seen) return begin();
@@ -41,7 +43,7 @@ export const wireTitle = (ui: UI, sound: Sound, input: Input, onBegin: () => voi
     intro.scrollTop = 0;
   };
   const startBtn = document.getElementById("start") as HTMLButtonElement;
-  startBtn.addEventListener("click", start);
+  startBtn.addEventListener("click", () => void start());
   document.getElementById("begin")!.addEventListener("click", begin);
   const muteBtn = document.getElementById("mute")!;
   muteBtn.addEventListener("click", () => {
